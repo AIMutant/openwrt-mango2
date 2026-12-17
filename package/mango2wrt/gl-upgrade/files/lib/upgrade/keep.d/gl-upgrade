@@ -1,0 +1,2 @@
+# kept across sysupgrade: the online upgrade switch (gl-upgrade enable/disable)
+/etc/gl-upgrade.local

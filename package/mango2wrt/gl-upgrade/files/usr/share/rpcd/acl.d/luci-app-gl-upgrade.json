@@ -1,0 +1,15 @@
+{
+	"luci-app-gl-upgrade": {
+		"description": "Grant access to the online upgrade (gl-upgrade)",
+		"read": {
+			"ubus": {
+				"gl-upgrade": [ "status", "check", "get_channel" ]
+			}
+		},
+		"write": {
+			"ubus": {
+				"gl-upgrade": [ "upgrade", "set_enabled", "set_channel" ]
+			}
+		}
+	}
+}

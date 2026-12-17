@@ -1,0 +1,150 @@
+name: Build
+
+# Builds the GL-MG1300 image of this tree. A manual run without "release_tag" keeps the images as
+# a workflow artifact; with "release_tag" it builds the default branch, signs sha256sums and
+# publishes a GitHub release (draft first, published once every file is attached).
+on:
+  workflow_dispatch:
+    inputs:
+      release_tag:
+        description: "Publish a release with this tag (vX.Y.Z-mango2wrt.N or vX.Y.Z-mango2wrt.N-rcM). Empty: build only."
+        required: false
+        default: ""
+        type: string
+
+concurrency:
+  group: mango2wrt-${{ inputs.release_tag != '' && 'release' || github.ref }}
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    name: Build the image
+    runs-on: ubuntu-24.04
+    timeout-minutes: 360
+    steps:
+      - name: Checkout
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+
+      - name: Check the tag
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ inputs.release_tag }}
+        run: |
+          [ -n "$TAG" ] || exit 0
+          if [ "$GITHUB_REF_NAME" != "${{ github.event.repository.default_branch }}" ]; then
+            echo "::error::release_tag works on the default branch only" >&2; exit 1
+          fi
+          if [[ ! "$TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+-mango2wrt\.[0-9]+(-rc[0-9]+)?$ ]]; then
+            echo "::error::Tag $TAG is not in the form vX.Y.Z-mango2wrt.N or vX.Y.Z-mango2wrt.N-rcM" >&2; exit 1
+          fi
+          base=$(sed -n 's/^VERSION_NUMBER:=$(if $(VERSION_NUMBER),$(VERSION_NUMBER),\(.*\))$/\1/p' include/version.mk)
+          case $TAG in "v$base-"*) ;; *) echo "::error::$TAG does not match the OpenWrt version of the tree ($base)" >&2; exit 1 ;; esac
+          if gh api "repos/$GITHUB_REPOSITORY/releases" --paginate --jq '.[].tag_name' | grep -qxF "$TAG"; then
+            echo "::error::A release for $TAG already exists" >&2; exit 1
+          fi
+
+      - name: Free disk space
+        run: |
+          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc \
+            /opt/hostedtoolcache/CodeQL /usr/local/share/boost
+          df -h / /mnt
+
+      - name: Install build dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            build-essential ca-certificates clang curl file flex bison g++ gawk gettext \
+            git jq libncurses-dev libssl-dev python3 python3-dev python3-setuptools \
+            python3-pyelftools rsync swig unzip wget zlib1g-dev zstd
+
+      # /mnt is a separate, larger disk on GitHub runners
+      - name: Move the tree to /mnt
+        run: |
+          sudo mkdir -p /mnt/build /mnt/ccache /mnt/dl
+          sudo chown "$USER" /mnt/build /mnt/ccache /mnt/dl
+          rsync -a ./ /mnt/build/tree/
+
+      - name: Restore the compiler cache
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: /mnt/ccache
+          key: ccache-v1-${{ github.run_id }}
+          restore-keys: ccache-v1-
+
+      - name: Restore the downloaded sources
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: /mnt/dl
+          key: dl-v1-${{ github.run_id }}
+          restore-keys: dl-v1-
+
+      - name: Build
+        env:
+          MANGO2WRT_VERSION: ${{ inputs.release_tag || github.ref_name }}
+          MG1300_CCACHE_DIR: /mnt/ccache
+          MG1300_DL_DIR: /mnt/dl
+          CCACHE_COMPILERCHECK: content
+          CCACHE_MAXSIZE: 5G
+        run: |
+          cd /mnt/build/tree
+          start=$(date +%s)
+          mango2wrt/build.sh -j"$(nproc)"
+          echo "build took $(( ($(date +%s) - start) / 60 )) min"
+          mkdir -p "$GITHUB_WORKSPACE/out"
+          cp bin/targets/ramips/mt7621/*gl-mg1300* "$GITHUB_WORKSPACE/out/"
+          cd "$GITHUB_WORKSPACE/out" && sha256sum ./* > sha256sums && ls -l
+
+      # Without the secret nothing is signed, and a release stops: the image ships the public key,
+      # so routers would refuse an unsigned release.
+      - name: Sign the checksums
+        env:
+          USIGN_SECRET_KEY: ${{ secrets.USIGN_SECRET_KEY }}
+          TAG: ${{ inputs.release_tag }}
+        run: |
+          pub=package/mango2wrt/mango2wrt-release/files/etc/gl-upgrade.d/mango2wrt.pub
+          if [ -z "$USIGN_SECRET_KEY" ]; then
+            [ -z "$TAG" ] || { echo "::error::USIGN_SECRET_KEY is not set" >&2; exit 1; }
+            echo "No USIGN_SECRET_KEY: not signed"; exit 0
+          fi
+          make -C /mnt/build/tree package/system/usign/host/compile -j1 >/dev/null
+          USIGN=/mnt/build/tree/staging_dir/host/bin/usign
+          umask 077; key=$(mktemp); trap 'rm -f "$key"' EXIT
+          printf '%s\n' "$USIGN_SECRET_KEY" > "$key"
+          "$USIGN" -S -m out/sha256sums -s "$key" -x out/sha256sums.sig
+          "$USIGN" -V -q -m out/sha256sums -p "$pub" -x out/sha256sums.sig || {
+            echo "::error::The signature does not match $pub" >&2; exit 1; }
+
+      - name: Keep the images
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: mango2wrt-gl-mg1300
+          path: out/
+
+      - name: Publish the release
+        if: inputs.release_tag != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ inputs.release_tag }}
+        run: |
+          flags=(--target "$GITHUB_SHA")
+          [[ "$TAG" == *-rc* ]] && flags+=(--prerelease)
+          notes=$(mktemp)
+          {
+            echo "OpenWrt for the GL.iNet GL-MG1300 (Mango 2): the OpenWrt release of this tree with the device support and nothing else; see the README."
+            echo
+            echo "Flash \`openwrt-ramips-mt7621-glinet_gl-mg1300-squashfs-sysupgrade.bin\`. Check it first:"
+            echo
+            echo '```'
+            echo "sha256sum -c sha256sums --ignore-missing"
+            echo '```'
+            echo
+            echo "\`sha256sums.sig\` is signed with the key in \`package/mango2wrt/mango2wrt-release/files/etc/gl-upgrade.d/mango2wrt.pub\`."
+          } > "$notes"
+          gh release create "$TAG" out/* "${flags[@]}" --draft --title "$TAG" --notes-file "$notes"
+          want=$(cd out && ls | sort)
+          have=$(gh api "repos/$GITHUB_REPOSITORY/releases" --paginate --jq ".[] | select(.tag_name == \"$TAG\" and .draft) | .assets[].name" | sort)
+          [ "$want" = "$have" ] || { echo "::error::Release assets differ from the built files" >&2; exit 1; }
+          gh release edit "$TAG" --draft=false

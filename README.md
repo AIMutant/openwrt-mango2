@@ -6,7 +6,13 @@
 > This is the **GL-MG1300 "Mango 2"** (MediaTek MT7621, 128 MB RAM, 128 MB NAND, dual-band MT7615 Wi-Fi). It is **not** the older **GL-MT300N-V2 "Mango v2"** (MT7628, 2.4 GHz only), which upstream OpenWrt supports already. Look at the label on the bottom: it says GL-MG1300.
  Upstream OpenWrt has no image for this travel router, and GL.iNet's own firmware stays on OpenWrt 22.03. This repository is the OpenWrt source tree of a release (now **25.12.6**) with the commits that the Mango 2 needs, and nothing else: standard LuCI, standard settings, `apk`.
 
-Want a ready-made travel router instead (start page, VPN on the slide switch with kill switch, hotel logins, failover, guest Wi-Fi and more)? That is **[mango2wrt-plus](https://github.com/AIMutant/mango2wrt-plus)**, built on this tree.
+Want a travel router (start page, VPN on the slide switch with kill switch, hotel logins, failover, guest Wi-Fi, Control Room theme and more)? That is **[mango2wrt-plus](https://github.com/AIMutant/mango2wrt-plus)**: apk packages for this image. Its installer asks what you want and adds it, no other flash needed:
+
+```sh
+wget -O /tmp/install.sh https://aimutant.github.io/mango2wrt-plus/install.sh && sh /tmp/install.sh
+```
+
+mango2wrt-plus also has a complete image, built from the ImageBuilder of this tree with all of it.
 
 > [!CAUTION]
 > Much of this was written with the help of an AI. Use it at your own risk; there is no warranty (see [COPYING](COPYING)). Back up the original firmware before flashing, in particular the `factory` partition with the Wi-Fi calibration data.
@@ -33,7 +39,7 @@ The steps are the same as for mango2wrt-plus, whose documentation covers them in
 
 After flashing, open `http://192.168.1.1`, set a password, and run `mg1300-selftest` on the router.
 
-Moving between openwrt-mango2 and mango2wrt-plus: flash **without** *Keep Settings*; the settings of one do not fit the other.
+Moving from openwrt-mango2 to mango2wrt-plus: the installer above, settings stay. Back from the complete image of mango2wrt-plus to openwrt-mango2: flash **without** *Keep Settings*, its settings do not fit plain OpenWrt.
 
 ## Packages and kernel modules
 

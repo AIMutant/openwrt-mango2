@@ -1,6 +1,10 @@
-# mango2wrt
+# openwrt-mango2
 
-**Plain OpenWrt for the GL.iNet GL-MG1300 (Mango 2).** Upstream OpenWrt has no image for this travel router, and GL.iNet's own firmware stays on OpenWrt 22.03. This repository is the OpenWrt source tree of a release (now **25.12.6**) with the commits that the Mango 2 needs, and nothing else: standard LuCI, standard settings, `apk`.
+**Plain OpenWrt for the GL.iNet GL-MG1300 (Mango 2).**
+
+> [!NOTE]
+> This is the **GL-MG1300 "Mango 2"** (MediaTek MT7621, 128 MB RAM, 128 MB NAND, dual-band MT7615 Wi-Fi). It is **not** the older **GL-MT300N-V2 "Mango v2"** (MT7628, 2.4 GHz only), which upstream OpenWrt supports already. Look at the label on the bottom: it says GL-MG1300.
+ Upstream OpenWrt has no image for this travel router, and GL.iNet's own firmware stays on OpenWrt 22.03. This repository is the OpenWrt source tree of a release (now **25.12.6**) with the commits that the Mango 2 needs, and nothing else: standard LuCI, standard settings, `apk`.
 
 Want a ready-made travel router instead (start page, VPN on the slide switch with kill switch, hotel logins, failover, guest Wi-Fi and more)? That is **[mango2wrt-plus](https://github.com/AIMutant/mango2wrt-plus)**, built on this tree.
 
@@ -36,7 +40,7 @@ Moving between mango2wrt and mango2wrt-plus: flash **without** *Keep Settings*; 
 On a Linux host with the [OpenWrt build prerequisites](https://openwrt.org/docs/guide-developer/toolchain/install-buildsystem):
 
 ```sh
-git clone https://github.com/AIMutant/mango2wrt && cd mango2wrt
+git clone https://github.com/AIMutant/openwrt-mango2 && cd openwrt-mango2
 mango2wrt/build.sh -j"$(nproc)"
 ```
 

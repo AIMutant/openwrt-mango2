@@ -15,7 +15,7 @@ define Package/mango2wrt-release
 endef
 
 define Package/mango2wrt-release/description
-  /etc/gl-upgrade.conf pointing to the releases of AIMutant/mango2wrt and the
+  /etc/gl-upgrade.conf pointing to the releases of AIMutant/openwrt-mango2 and the
   public usign key they are signed with. An image built on mango2wrt leaves
   this package out and brings its own.
 endef

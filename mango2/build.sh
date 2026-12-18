@@ -60,6 +60,9 @@ for o in TARGET_ramips_mt7621_DEVICE_glinet_gl-mg1300 PACKAGE_mango2-tools PACKA
 done
 
 make download "$@" || make download -j1 V=s
+# with the compiler cache, ccache first: the other host tools are compiled through it, and when
+# they are built at the same time as ccache itself, one of them fails at random (tools/liblzo)
+[ -z "${MG1300_CCACHE_DIR:-}" ] || make "$@" tools/ccache/compile
 # a failed parallel build is tried once more in parallel (a race between jobs goes away), and only
 # then with one job and the whole log, to show the cause: one job for the whole rest of the build
 # takes hours

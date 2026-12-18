@@ -1,7 +1,17 @@
 #!/bin/sh
-# The official target feed (/targets/ramips/mt7621/packages) has kernel modules for OpenWrt's kernel,
-# not for this one: turn it off where mango2.list names a feed of its own. Runs at every flash.
+# OpenWrt's kernel module feed fits the kernel of a release (same hash), but an image built outside
+# OpenWrt's build hosts does not list it: add it after the target feed. Only for a release (mango2.list
+# names a feed); a test build has a kernel of its own. Runs at every flash.
 L=${MANGO2_APK_REPOS:-/etc/apk/repositories.d}
+K=${MANGO2_KMODS_FILE:-/usr/share/mango2/kmods}
+D=$L/distfeeds.list
 grep -q '^https://' "$L/mango2.list" 2>/dev/null || exit 0
-[ -f "$L/distfeeds.list" ] && sed -i 's|^\([^#].*/targets/[^/]*/[^/]*/packages/packages\.adb\)$|# \1 (kernel modules: see mango2.list)|' "$L/distfeeds.list"
+[ -f "$D" ] || exit 0
+# rc2 and earlier turned the target feed off (they had all kernel modules on their own feed)
+sed -i 's|^# \(.*/targets/[^/]*/[^/]*/packages/packages\.adb\) (kernel modules: see mango2.list)$|\1|' "$D"
+grep -q '/kmods/' "$D" && exit 0
+k=$(cat "$K" 2>/dev/null)
+t=$(sed -n 's|^\(https*://.*/targets/[^/]*/[^/]*\)/packages/packages\.adb$|\1|p' "$D" | head -n 1)
+[ -n "$k" ] && [ -n "$t" ] || exit 0
+sed -i "\|^$t/packages/packages\.adb\$|a $t/kmods/$k/packages.adb" "$D"
 exit 0

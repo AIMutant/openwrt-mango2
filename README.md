@@ -43,13 +43,13 @@ Moving from openwrt-mango2 to mango2wrt-plus: the installer above, settings stay
 
 ## Packages and kernel modules
 
-The kernel is built here, so the kernel modules of the official OpenWrt feed do not fit it (the kernel hash differs). Every release therefore has a **feed of its own** with all kernel modules, all target packages (such as the toolchain libraries) and the packages of this tree, so it fully replaces the official target feed, signed with [`openwrt-mango2-apk.pem`](mango2/openwrt-mango2-apk.pem):
+The kernel of a release is configured exactly as OpenWrt's, so it has the same hash and **OpenWrt's kernel modules fit** (the build checks the hash against OpenWrt's release and stops otherwise). Kernel modules and target packages come from OpenWrt's feeds. Each release has a small **feed of its own** with the packages of this tree and the patched WLAN drivers (mt76, a higher release number than OpenWrt's, so apk keeps them), signed with [`openwrt-mango2-apk.pem`](mango2/openwrt-mango2-apk.pem):
 
 ```
 https://aimutant.github.io/openwrt-mango2/<tag>/packages.adb
 ```
 
-The image has the key and the feed (`/etc/apk/repositories.d/mango2.list`, package `mango2-feed`) and turns off the official target feed; all other packages come from the official OpenWrt feeds as usual. So `apk update && apk add kmod-usb-net-rndis` just works.
+The image has the key and the feed (`/etc/apk/repositories.d/mango2.list`, package `mango2-feed`), and `mango2-feed` adds OpenWrt's kernel module feed, which images built outside OpenWrt's build hosts do not list. So `apk update && apk add kmod-usb-net-rndis` just works. Releases up to `v25.12.6-mango2.1-rc2` had a kernel of their own and every kernel module on their feed; flashing a later release puts the official feeds back.
 
 Each release also carries the **ImageBuilder** and the **SDK** of the build. With them, images with other package sets and own packages are made in minutes, without building OpenWrt; [mango2wrt-plus](https://github.com/AIMutant/mango2wrt-plus) is made that way.
 
@@ -62,7 +62,9 @@ git clone https://github.com/AIMutant/openwrt-mango2 && cd openwrt-mango2
 mango2/build.sh -j"$(nproc)"
 ```
 
-The images land in `bin/targets/ramips/mt7621/`. Tests of the scripts: `sh mango2/tests/run.sh`.
+The images land in `bin/targets/ramips/mt7621/`. That builds only the image (about half an hour on four cores); `MANGO2_FULL=1 mango2/build.sh -j"$(nproc)"` adds every kernel module, the ImageBuilder and the SDK, as a release does. In GitHub Actions the same choice is the `full` input of the Build workflow; a release always builds everything. Tests of the scripts: `sh mango2/tests/run.sh`.
+
+The kernel is configured as in OpenWrt's release builds (no symbol table, debug information collected, the settings of the target's `config.buildinfo`). The build prints the kernel's hash; when it is the one of OpenWrt's release, OpenWrt's kernel modules fit too. The hash also depends on the kernel modules selected, so only a full build (every kernel module, as OpenWrt builds them) has it.
 
 ## New OpenWrt releases
 

@@ -1,7 +1,8 @@
 name: Build
 
-# Builds the GL-MG1300 image of this tree, every kernel module, the ImageBuilder and the SDK. A manual
-# run without "release_tag" keeps the images as a workflow artifact; with "release_tag" it builds the
+# Builds the GL-MG1300 image of this tree. A manual run without "release_tag" builds only the image
+# (about half an hour) and keeps it as a workflow artifact; "full" adds every kernel module, the
+# ImageBuilder and the SDK, as a release does. With "release_tag" it builds all of that on the
 # default branch, signs sha256sums, publishes a GitHub release (draft first, published once every
 # file is attached) and puts the packages of the build on the feed (branch gh-pages, GitHub Pages):
 # https://aimutant.github.io/openwrt-mango2/<tag>/packages.adb
@@ -13,6 +14,11 @@ on:
         required: false
         default: ""
         type: string
+      full:
+        description: "Without release_tag: also every kernel module, the ImageBuilder and the SDK (twice the time)."
+        required: false
+        default: false
+        type: boolean
 
 concurrency:
   group: openwrt-mango2-${{ inputs.release_tag != '' && 'release' || github.ref }}
@@ -103,6 +109,7 @@ jobs:
       - name: Build
         env:
           MANGO2_VERSION: ${{ inputs.release_tag || github.ref_name }}
+          MANGO2_FULL: ${{ (inputs.release_tag != '' || inputs.full) && '1' || '0' }}
           MG1300_CCACHE_DIR: /mnt/ccache
           MG1300_DL_DIR: /mnt/dl
           CCACHE_COMPILERCHECK: content
@@ -113,10 +120,12 @@ jobs:
           mango2/build.sh -j"$(nproc)"
           echo "build took $(( ($(date +%s) - start) / 60 )) min"
           mkdir -p "$GITHUB_WORKSPACE/out"
-          cp bin/targets/ramips/mt7621/*gl-mg1300* bin/targets/ramips/mt7621/*imagebuilder*.tar.zst \
-            bin/targets/ramips/mt7621/*sdk*.tar.zst "$GITHUB_WORKSPACE/out/"
-          # the packages of the feed: kernel modules and the packages of this tree, with their index
-          tar -C bin/targets/ramips/mt7621/packages -cf "$GITHUB_WORKSPACE/feed.tar" .
+          cp bin/targets/ramips/mt7621/*gl-mg1300* "$GITHUB_WORKSPACE/out/"
+          if [ "$MANGO2_FULL" = 1 ]; then
+            cp bin/targets/ramips/mt7621/*imagebuilder*.tar.zst bin/targets/ramips/mt7621/*sdk*.tar.zst "$GITHUB_WORKSPACE/out/"
+            # the feed: the packages of this tree and the patched WLAN drivers, with their index
+            tar -C bin/mango2-feed -cf "$GITHUB_WORKSPACE/feed.tar" .
+          fi
           cd "$GITHUB_WORKSPACE/out" && sha256sum ./* > sha256sums && ls -l
 
       # Without the secret nothing is signed, and a release stops: the image ships the public key,
@@ -163,7 +172,7 @@ jobs:
           mkdir -p "$d/$TAG"
           tar -C "$d/$TAG" -xf feed.tar
           cp mango2/openwrt-mango2-apk.pem "$d/openwrt-mango2-apk.pem"
-          ls "$d" | grep '^v' | sort -V | sed 's#.*#- [&](&/packages.adb)#' | { echo "# openwrt-mango2 package feed"; echo; echo "Kernel modules and packages per release; key: [openwrt-mango2-apk.pem](openwrt-mango2-apk.pem)."; echo; cat; } > "$d/index.md"
+          ls "$d" | grep '^v' | sort -V | sed 's#.*#- [&](&/packages.adb)#' | { echo "# openwrt-mango2 package feed"; echo; echo "The packages of openwrt-mango2 and its WLAN drivers per release (up to v25.12.6-mango2.1-rc2 also every kernel module); key: [openwrt-mango2-apk.pem](openwrt-mango2-apk.pem)."; echo; cat; } > "$d/index.md"
           cd "$d"
           git add -A
           # a re-run with the same packages has nothing to commit

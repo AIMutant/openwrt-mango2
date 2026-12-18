@@ -116,6 +116,10 @@ jobs:
           CCACHE_MAXSIZE: 5G
         run: |
           cd /mnt/build/tree
+          # the kernel's configuration notes what the host's rustc can do (CONFIG_RUSTC_HAS_*); OpenWrt's
+          # build hosts have no rustc, and only without it does the kernel hash match theirs
+          PATH=$(printf '%s' "$PATH" | tr ':' '\n' | grep -v -e '\.cargo' -e rustup | paste -sd:)
+          if command -v rustc >/dev/null; then echo "::error::rustc is still on the PATH: $(command -v rustc)" >&2; exit 1; fi
           start=$(date +%s)
           mango2/build.sh -j"$(nproc)"
           echo "build took $(( ($(date +%s) - start) / 60 )) min"

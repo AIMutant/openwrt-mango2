@@ -62,7 +62,9 @@ git clone https://github.com/AIMutant/openwrt-mango2 && cd openwrt-mango2
 mango2/build.sh -j"$(nproc)"
 ```
 
-The images land in `bin/targets/ramips/mt7621/`. Tests of the scripts: `sh mango2/tests/run.sh`.
+The images land in `bin/targets/ramips/mt7621/`. That builds only the image (about half an hour on four cores); `MANGO2_FULL=1 mango2/build.sh -j"$(nproc)"` adds every kernel module, the ImageBuilder and the SDK, as a release does. In GitHub Actions the same choice is the `full` input of the Build workflow; a release always builds everything. Tests of the scripts: `sh mango2/tests/run.sh`.
+
+The kernel is configured as in OpenWrt's release builds (no symbol table, debug information collected, the settings of the target's `config.buildinfo`). The build prints the kernel's hash; when it is the one of OpenWrt's release, OpenWrt's kernel modules fit too.
 
 ## New OpenWrt releases
 

@@ -1,0 +1,11 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Travel-router functions (start page, VPN switch, theme)
+    url: https://github.com/AIMutant/mango2wrt-plus/issues
+    about: Issues of mango2wrt-plus
+  - name: Security problem
+    url: https://github.com/AIMutant/openwrt-mango2/security/advisories/new
+    about: Report it privately, not as a public issue (see SECURITY.md)
+  - name: OpenWrt itself (all devices)
+    url: https://openwrt.org/bugs
+    about: Problems that are not specific to the Mango 2 belong to OpenWrt

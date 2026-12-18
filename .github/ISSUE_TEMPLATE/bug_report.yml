@@ -1,0 +1,33 @@
+name: Bug report
+description: Something of the device support does not work (boot, flash, Wi-Fi, switch, LEDs, USB, upgrade)
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        This repository is plain OpenWrt for the GL-MG1300 (Mango 2, MT7621), not the GL-MT300N-V2 (Mango).
+        Problems with the travel-router functions (start page, VPN switch, theme) belong to
+        [mango2wrt-plus](https://github.com/AIMutant/mango2wrt-plus/issues).
+  - type: input
+    id: version
+    attributes:
+      label: Release or commit
+      placeholder: v25.12.6-mango2.1
+    validations:
+      required: true
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened, and what did you expect?
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+  - type: textarea
+    id: logs
+    attributes:
+      label: Output of mg1300-selftest, dmesg or logread
+      description: Remove passwords, keys, serial numbers and real MAC addresses first.
+      render: text

@@ -17,7 +17,7 @@ LOCAL_FILE="${GL_UPGRADE_LOCAL:-/etc/gl-upgrade.local}"
 
 # Defaults
 # GITEA_API_URL is the old name of RELEASES_API_URL and is still honored
-RELEASES_API_URL="${RELEASES_API_URL:-${GITEA_API_URL:-https://api.github.com/repos/AIMutant/mango2wrt}}"
+RELEASES_API_URL="${RELEASES_API_URL:-${GITEA_API_URL:-https://api.github.com/repos/AIMutant/openwrt-mango2}}"
 RELEASES_API_URL="${RELEASES_API_URL%/}"
 # 0 = online upgrade is switched off (the default of the image: the router does not contact GitHub by itself)
 ONLINE_UPGRADE="${ONLINE_UPGRADE:-1}"

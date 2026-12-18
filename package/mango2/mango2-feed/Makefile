@@ -7,8 +7,9 @@ PKG_LICENSE:=GPL-2.0-only
 include $(INCLUDE_DIR)/package.mk
 include $(INCLUDE_DIR)/kernel.mk
 
-# the release tag of this build (mango2/build.sh exports it); empty for a test build
-MANGO2_FEED_TAG:=$(shell printf '%s' '$(MANGO2_VERSION)' | grep -Ex 'v[0-9]+\.[0-9]+\.[0-9]+-mango2\.[0-9]+(-rc[0-9]+)?')
+# the release tag of a full build (mango2/build.sh exports it); empty for any other build, whose
+# kernel is not OpenWrt's
+MANGO2_FEED_TAG:=$(shell printf '%s' '$(MANGO2_FEED_TAG)' | grep -Ex 'v[0-9]+\.[0-9]+\.[0-9]+-mango2\.[0-9]+(-rc[0-9]+)?')
 PKG_FLAGS:=nonshared
 
 define Package/mango2-feed

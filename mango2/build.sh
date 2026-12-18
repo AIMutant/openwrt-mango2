@@ -26,7 +26,11 @@ git log -1 --format=%ct > version.date
 
 mkdir -p files/etc
 MANGO2_VERSION=${MANGO2_VERSION:-$(git rev-parse --abbrev-ref HEAD)-$(git rev-parse --short HEAD)}
-export MANGO2_VERSION   # mango2-feed takes the feed of a release from it
+# mango2-feed names the feed of a release (and OpenWrt's kernel module feed) only in a full build:
+# only that has OpenWrt's kernel hash
+MANGO2_FEED_TAG=
+[ "${MANGO2_FULL:-0}" != 1 ] || MANGO2_FEED_TAG=$MANGO2_VERSION
+export MANGO2_FEED_TAG
 echo "$MANGO2_VERSION" > files/etc/mg1300_version
 
 ./scripts/feeds update -a
@@ -74,6 +78,9 @@ for o in TARGET_ramips_mt7621_DEVICE_glinet_gl-mg1300 PACKAGE_mango2-tools PACKA
 done
 grep -q "^# CONFIG_KERNEL_KALLSYMS is not set" .config || { echo "CONFIG_KERNEL_KALLSYMS got switched on" >&2; exit 1; }
 
+# mango2-feed carries the kernel hash and the feed: built anew each time (nothing else tells
+# OpenWrt that the kernel configuration or the feed changed)
+make package/mango2-feed/clean
 make download "$@" || make download -j1 V=s
 # with the compiler cache, ccache first: the other host tools are compiled through it, and when
 # they are built at the same time as ccache itself, one of them fails at random (tools/liblzo)
@@ -99,6 +106,11 @@ if [ "${MANGO2_SKIP_KERNEL_CHECK:-0}" != 1 ]; then
 	[ "$KERNEL" = "$OFFICIAL" ] || { echo "kernel $KERNEL is not OpenWrt's $OFFICIAL: its kernel modules would not fit" >&2; exit 1; }
 	echo "kernel is OpenWrt's: its kernel modules fit"
 fi
+
+# mango2-feed must carry the same hash: otherwise routers get a kernel module feed that is not there
+K=$(find build_dir -path '*/ipkg-*/mango2-feed/usr/share/mango2/kmods' | head -n 1)
+KV=${KERNEL%%~*}; KH=${KERNEL#*~}; KH=${KH%-r*}
+grep -qx "$KV-[0-9]*-$KH" "$K" || { echo "mango2-feed carries $(cat "$K" 2>/dev/null), not the kernel $KERNEL" >&2; exit 1; }
 
 # The feed of this release: only what OpenWrt's feeds do not have or have without our changes, the
 # packages of package/mango2 and the WLAN drivers (mt76, patched)

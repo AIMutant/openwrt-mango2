@@ -145,6 +145,32 @@ jobs:
           name: openwrt-mango2-gl-mg1300
           path: out/
 
+      # The feed first: a published release always has its packages (its images point apk there)
+      - name: Put the packages on the feed
+        if: inputs.release_tag != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ inputs.release_tag }}
+        run: |
+          d=$(mktemp -d)
+          if git ls-remote --exit-code --heads origin gh-pages >/dev/null; then
+            git clone -q --depth 1 --branch gh-pages "https://x-access-token:${GH_TOKEN}@github.com/$GITHUB_REPOSITORY" "$d"
+          else
+            git -C "$d" init -q -b gh-pages
+            git -C "$d" remote add origin "https://x-access-token:${GH_TOKEN}@github.com/$GITHUB_REPOSITORY"
+            touch "$d/.nojekyll"
+          fi
+          mkdir -p "$d/$TAG"
+          tar -C "$d/$TAG" -xf feed.tar
+          cp mango2/openwrt-mango2-apk.pem "$d/openwrt-mango2-apk.pem"
+          ls "$d" | grep '^v' | sort -V | sed 's#.*#- [&](&/packages.adb)#' | { echo "# openwrt-mango2 package feed"; echo; echo "Kernel modules and packages per release; key: [openwrt-mango2-apk.pem](openwrt-mango2-apk.pem)."; echo; cat; } > "$d/index.md"
+          cd "$d"
+          git add -A
+          # a re-run with the same packages has nothing to commit
+          git diff --cached --quiet && { echo "feed unchanged"; exit 0; }
+          git -c user.name=github-actions -c user.email=github-actions@users.noreply.github.com commit -q -m "Feed of $TAG"
+          git push -q origin gh-pages
+
       - name: Publish the release
         if: inputs.release_tag != ''
         env:
@@ -170,26 +196,3 @@ jobs:
           have=$(gh api "repos/$GITHUB_REPOSITORY/releases" --paginate --jq ".[] | select(.tag_name == \"$TAG\" and .draft) | .assets[].name" | sort)
           [ "$want" = "$have" ] || { echo "::error::Release assets differ from the built files" >&2; exit 1; }
           gh release edit "$TAG" --draft=false
-
-      - name: Put the packages on the feed
-        if: inputs.release_tag != ''
-        env:
-          GH_TOKEN: ${{ github.token }}
-          TAG: ${{ inputs.release_tag }}
-        run: |
-          d=$(mktemp -d)
-          if git ls-remote --exit-code --heads origin gh-pages >/dev/null; then
-            git clone -q --depth 1 --branch gh-pages "https://x-access-token:${GH_TOKEN}@github.com/$GITHUB_REPOSITORY" "$d"
-          else
-            git -C "$d" init -q -b gh-pages
-            git -C "$d" remote add origin "https://x-access-token:${GH_TOKEN}@github.com/$GITHUB_REPOSITORY"
-            touch "$d/.nojekyll"
-          fi
-          mkdir -p "$d/$TAG"
-          tar -C "$d/$TAG" -xf feed.tar
-          cp mango2/openwrt-mango2-apk.pem "$d/openwrt-mango2-apk.pem"
-          ls "$d" | grep '^v' | sort -V | sed 's#.*#- [&](&/packages.adb)#' | { echo "# openwrt-mango2 package feed"; echo; echo "Kernel modules and packages per release; key: [openwrt-mango2-apk.pem](openwrt-mango2-apk.pem)."; echo; cat; } > "$d/index.md"
-          cd "$d"
-          git add -A
-          git -c user.name=github-actions -c user.email=github-actions@users.noreply.github.com commit -q -m "Feed of $TAG"
-          git push -q origin gh-pages

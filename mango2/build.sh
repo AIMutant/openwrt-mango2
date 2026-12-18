@@ -40,8 +40,13 @@ cat > .config <<-CFG
 	CONFIG_PACKAGE_luci-app-gl-upgrade=y
 	CONFIG_PACKAGE_mango2-release=y
 	CONFIG_PACKAGE_mango2-feed=y
+	# every kernel module and every target package (toolchain libraries ...): the feed of this release
+	# replaces the official target feed, which mango2-feed switches off
+	CONFIG_ALL_NONSHARED=y
 	CONFIG_ALL_KMODS=y
 	CONFIG_IB=y
+	# the ImageBuilder carries all packages of this build (kernel modules, mango2 packages)
+	CONFIG_IB_STANDALONE=y
 	CONFIG_SDK=y
 CFG
 [ -z "${EXTRA_CONFIG:-}" ] || cat "$EXTRA_CONFIG" >> .config
@@ -50,7 +55,7 @@ if [ -n "${MG1300_CCACHE_DIR:-}" ] || [ -n "${MG1300_DL_DIR:-}" ]; then echo "CO
 [ -z "${MG1300_DL_DIR:-}" ] || printf 'CONFIG_DOWNLOAD_FOLDER="%s"\n' "$MG1300_DL_DIR" >> .config
 
 make defconfig
-for o in TARGET_ramips_mt7621_DEVICE_glinet_gl-mg1300 PACKAGE_mango2-tools PACKAGE_luci-app-gl-upgrade PACKAGE_mango2-feed IB SDK ALL_KMODS; do
+for o in TARGET_ramips_mt7621_DEVICE_glinet_gl-mg1300 PACKAGE_mango2-tools PACKAGE_luci-app-gl-upgrade PACKAGE_mango2-feed IB IB_STANDALONE SDK ALL_NONSHARED ALL_KMODS; do
 	grep -q "^CONFIG_$o=y" .config || { echo "CONFIG_$o got lost in make defconfig" >&2; exit 1; }
 done
 

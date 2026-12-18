@@ -37,7 +37,7 @@ Moving between openwrt-mango2 and mango2wrt-plus: flash **without** *Keep Settin
 
 ## Packages and kernel modules
 
-The kernel is built here, so the kernel modules of the official OpenWrt feed do not fit it (the kernel hash differs). Every release therefore has a **feed of its own** with all kernel modules and the packages of this tree, signed with [`openwrt-mango2-apk.pem`](mango2/openwrt-mango2-apk.pem):
+The kernel is built here, so the kernel modules of the official OpenWrt feed do not fit it (the kernel hash differs). Every release therefore has a **feed of its own** with all kernel modules, all target packages (such as the toolchain libraries) and the packages of this tree, so it fully replaces the official target feed, signed with [`openwrt-mango2-apk.pem`](mango2/openwrt-mango2-apk.pem):
 
 ```
 https://aimutant.github.io/openwrt-mango2/<tag>/packages.adb

@@ -48,6 +48,11 @@ cat > .config <<-CFG
 	# the ImageBuilder carries all packages of this build (kernel modules, mango2 packages)
 	CONFIG_IB_STANDALONE=y
 	CONFIG_SDK=y
+	# no LLVM for eBPF: ALL_NONSHARED would build it (for bpf-headers, needed only to build qosify,
+	# bridger, unetd, xdp-tools, which come from the official feeds), an hour more per build.
+	# The choice is only offered with DEVEL.
+	CONFIG_DEVEL=y
+	CONFIG_BPF_TOOLCHAIN_NONE=y
 CFG
 [ -z "${EXTRA_CONFIG:-}" ] || cat "$EXTRA_CONFIG" >> .config
 if [ -n "${MG1300_CCACHE_DIR:-}" ] || [ -n "${MG1300_DL_DIR:-}" ]; then echo "CONFIG_DEVEL=y" >> .config; fi
@@ -55,7 +60,7 @@ if [ -n "${MG1300_CCACHE_DIR:-}" ] || [ -n "${MG1300_DL_DIR:-}" ]; then echo "CO
 [ -z "${MG1300_DL_DIR:-}" ] || printf 'CONFIG_DOWNLOAD_FOLDER="%s"\n' "$MG1300_DL_DIR" >> .config
 
 make defconfig
-for o in TARGET_ramips_mt7621_DEVICE_glinet_gl-mg1300 PACKAGE_mango2-tools PACKAGE_luci-app-gl-upgrade PACKAGE_mango2-feed IB IB_STANDALONE SDK ALL_NONSHARED ALL_KMODS; do
+for o in TARGET_ramips_mt7621_DEVICE_glinet_gl-mg1300 PACKAGE_mango2-tools PACKAGE_luci-app-gl-upgrade PACKAGE_mango2-feed IB IB_STANDALONE SDK ALL_NONSHARED ALL_KMODS BPF_TOOLCHAIN_NONE; do
 	grep -q "^CONFIG_$o=y" .config || { echo "CONFIG_$o got lost in make defconfig" >&2; exit 1; }
 done
 

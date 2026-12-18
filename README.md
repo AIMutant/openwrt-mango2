@@ -22,18 +22,30 @@ Everything is in the commits on top of the OpenWrt tag; `git log v25.12.6..` lis
 | base-files, wifi-scripts: board.json in tmpfs | backport: `board.json` no longer rewritten on the flash at every boot | – |
 | mt76: configurable TX power ceiling | module parameter `max_txpower`, for the 25 dBm of GL's firmware | off |
 | mt76: restore VHT MPDUs and HT A-MSDU | the frame sizes GL's firmware advertises on the same chip | on |
-| mango2wrt: packages | `mg1300-selftest`, `mg1300-hwtest`, `mg1300-usb-power`; online upgrade `gl-upgrade` with the page **System ➔ Updates** | upgrade off |
-| mango2wrt: build, tests, CI | `mango2wrt/build.sh`, GitHub Actions; OpenWrt's own workflows removed | – |
+| mango2: packages | `mg1300-selftest`, `mg1300-hwtest`, `mg1300-usb-power` (`mango2-tools`); online upgrade `gl-upgrade` with the page **System ➔ Updates**; `mango2-feed`, see below | upgrade off |
+| mango2: build, tests, CI | `mango2/build.sh`, GitHub Actions; OpenWrt's own workflows removed | – |
 
 The rest is OpenWrt as released, including the defaults: **the router is at `192.168.1.1`** (GL's firmware uses `192.168.8.1`), Wi-Fi is off until you set it up.
 
 ## Install
 
-The steps are the same as for mango2wrt-plus, whose documentation covers them in detail: [back up](https://github.com/AIMutant/mango2wrt-plus/blob/main/docs/01-backup.md), [download and check](https://github.com/AIMutant/mango2wrt-plus/blob/main/docs/02-download.md), [flash from GL's firmware or U-Boot](https://github.com/AIMutant/mango2wrt-plus/blob/main/docs/03-flash.md). Take the files from the [releases of this repository](../../releases); `sha256sums.sig` is signed with [`mango2wrt.pub`](package/mango2wrt/mango2wrt-release/files/etc/gl-upgrade.d/mango2wrt.pub).
+The steps are the same as for mango2wrt-plus, whose documentation covers them in detail: [back up](https://github.com/AIMutant/mango2wrt-plus/blob/main/docs/01-backup.md), [download and check](https://github.com/AIMutant/mango2wrt-plus/blob/main/docs/02-download.md), [flash from GL's firmware or U-Boot](https://github.com/AIMutant/mango2wrt-plus/blob/main/docs/03-flash.md). Take the files from the [releases of this repository](../../releases); `sha256sums.sig` is signed with [`mango2.pub`](package/mango2/mango2-release/files/etc/gl-upgrade.d/mango2.pub).
 
 After flashing, open `http://192.168.1.1`, set a password, and run `mg1300-selftest` on the router.
 
-Moving between mango2wrt and mango2wrt-plus: flash **without** *Keep Settings*; the settings of one do not fit the other.
+Moving between openwrt-mango2 and mango2wrt-plus: flash **without** *Keep Settings*; the settings of one do not fit the other.
+
+## Packages and kernel modules
+
+The kernel is built here, so the kernel modules of the official OpenWrt feed do not fit it (the kernel hash differs). Every release therefore has a **feed of its own** with all kernel modules and the packages of this tree, signed with [`openwrt-mango2-apk.pem`](mango2/openwrt-mango2-apk.pem):
+
+```
+https://aimutant.github.io/openwrt-mango2/<tag>/packages.adb
+```
+
+The image has the key and the feed (`/etc/apk/repositories.d/mango2.list`, package `mango2-feed`) and turns off the official target feed; all other packages come from the official OpenWrt feeds as usual. So `apk update && apk add kmod-usb-net-rndis` just works.
+
+Each release also carries the **ImageBuilder** and the **SDK** of the build. With them, images with other package sets and own packages are made in minutes, without building OpenWrt; [mango2wrt-plus](https://github.com/AIMutant/mango2wrt-plus) is made that way.
 
 ## Build
 
@@ -41,14 +53,14 @@ On a Linux host with the [OpenWrt build prerequisites](https://openwrt.org/docs/
 
 ```sh
 git clone https://github.com/AIMutant/openwrt-mango2 && cd openwrt-mango2
-mango2wrt/build.sh -j"$(nproc)"
+mango2/build.sh -j"$(nproc)"
 ```
 
-The images land in `bin/targets/ramips/mt7621/`. Tests of the scripts: `sh mango2wrt/tests/run.sh`.
+The images land in `bin/targets/ramips/mt7621/`. Tests of the scripts: `sh mango2/tests/run.sh`.
 
 ## New OpenWrt releases
 
-The branch follows the OpenWrt release series: a new release tag of OpenWrt is merged in (`git remote add openwrt https://github.com/openwrt/openwrt.git`, `git fetch openwrt tag v25.12.7`, `git merge v25.12.7`), the image is built and tested, and released as `v25.12.7-mango2wrt.1`.
+The branch follows the OpenWrt release series: a new release tag of OpenWrt is merged in (`git remote add openwrt https://github.com/openwrt/openwrt.git`, `git fetch openwrt tag v25.12.7`, `git merge v25.12.7`), the image is built and tested, and released as `v25.12.7-mango2.1`.
 
 ## Credits
 

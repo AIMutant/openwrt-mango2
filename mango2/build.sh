@@ -1,13 +1,18 @@
 #!/bin/sh
-# Builds the mango2wrt image for the GL.iNet GL-MG1300 from this tree: OpenWrt with the device
-# support commits and three small packages (mango2wrt-tools, gl-upgrade, mango2wrt-release).
+# Builds the openwrt-mango2 image for the GL.iNet GL-MG1300 from this tree: OpenWrt with the device
+# support commits and three small packages (mango2-tools, gl-upgrade, mango2-release).
 # Needs a Linux host with the OpenWrt build prerequisites.
 #
-#   mango2wrt/build.sh -j"$(nproc)"
+#   mango2/build.sh -j"$(nproc)"
 #
-# MANGO2WRT_VERSION   written to /etc/mg1300_version (default: branch and commit)
+# MANGO2_VERSION   written to /etc/mg1300_version (default: branch and commit)
 # MG1300_CCACHE_DIR, MG1300_DL_DIR   compiler cache and download folder outside the tree (CI)
-# EXTRA_CONFIG        file with more .config lines (images built on this one)
+# EXTRA_CONFIG        file with more .config lines
+# private-key.pem     apk signing key of the packages; CI puts the one of the feed there, without it
+#                     OpenWrt makes a new one (a test build)
+#
+# Besides the image: every kernel module (for the package feed), the ImageBuilder and the SDK, with
+# which mango2wrt-plus builds its packages and images in minutes.
 set -eu
 TREE=$(cd "$(dirname "$0")/.." && pwd)
 cd "$TREE"
@@ -18,7 +23,9 @@ cd "$TREE"
 git log -1 --format=%ct > version.date
 
 mkdir -p files/etc
-echo "${MANGO2WRT_VERSION:-$(git rev-parse --abbrev-ref HEAD)-$(git rev-parse --short HEAD)}" > files/etc/mg1300_version
+MANGO2_VERSION=${MANGO2_VERSION:-$(git rev-parse --abbrev-ref HEAD)-$(git rev-parse --short HEAD)}
+export MANGO2_VERSION   # mango2-feed takes the feed of a release from it
+echo "$MANGO2_VERSION" > files/etc/mg1300_version
 
 ./scripts/feeds update -a
 ./scripts/feeds install -a
@@ -28,10 +35,14 @@ cat > .config <<-CFG
 	CONFIG_TARGET_ramips_mt7621=y
 	CONFIG_TARGET_ramips_mt7621_DEVICE_glinet_gl-mg1300=y
 	CONFIG_PACKAGE_luci=y
-	CONFIG_PACKAGE_mango2wrt-tools=y
+	CONFIG_PACKAGE_mango2-tools=y
 	CONFIG_PACKAGE_gl-upgrade=y
 	CONFIG_PACKAGE_luci-app-gl-upgrade=y
-	CONFIG_PACKAGE_mango2wrt-release=y
+	CONFIG_PACKAGE_mango2-release=y
+	CONFIG_PACKAGE_mango2-feed=y
+	CONFIG_ALL_KMODS=y
+	CONFIG_IB=y
+	CONFIG_SDK=y
 CFG
 [ -z "${EXTRA_CONFIG:-}" ] || cat "$EXTRA_CONFIG" >> .config
 if [ -n "${MG1300_CCACHE_DIR:-}" ] || [ -n "${MG1300_DL_DIR:-}" ]; then echo "CONFIG_DEVEL=y" >> .config; fi
@@ -39,10 +50,10 @@ if [ -n "${MG1300_CCACHE_DIR:-}" ] || [ -n "${MG1300_DL_DIR:-}" ]; then echo "CO
 [ -z "${MG1300_DL_DIR:-}" ] || printf 'CONFIG_DOWNLOAD_FOLDER="%s"\n' "$MG1300_DL_DIR" >> .config
 
 make defconfig
-for o in TARGET_ramips_mt7621_DEVICE_glinet_gl-mg1300 PACKAGE_mango2wrt-tools PACKAGE_luci-app-gl-upgrade; do
+for o in TARGET_ramips_mt7621_DEVICE_glinet_gl-mg1300 PACKAGE_mango2-tools PACKAGE_luci-app-gl-upgrade PACKAGE_mango2-feed IB SDK ALL_KMODS; do
 	grep -q "^CONFIG_$o=y" .config || { echo "CONFIG_$o got lost in make defconfig" >&2; exit 1; }
 done
 
 make download "$@"
 make "$@"
-ls -l bin/targets/ramips/mt7621/*gl-mg1300*
+ls -l bin/targets/ramips/mt7621/*gl-mg1300* bin/targets/ramips/mt7621/*imagebuilder* bin/targets/ramips/mt7621/*sdk*

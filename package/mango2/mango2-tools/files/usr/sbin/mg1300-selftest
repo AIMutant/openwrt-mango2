@@ -1,5 +1,5 @@
 #!/bin/sh
-# Checks a freshly flashed GL-MG1300 (mango2wrt). Read-only: changes nothing on the router.
+# Checks a freshly flashed GL-MG1300 (openwrt-mango2). Read-only: changes nothing on the router.
 #
 #   mg1300-selftest              all checks
 #   mg1300-selftest --offline    skip the ping and DNS checks (no uplink yet)

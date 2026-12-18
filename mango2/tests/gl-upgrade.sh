@@ -1,8 +1,8 @@
 #!/bin/sh
 # Tests for gl-upgrade when online upgrade is switched off, and for the rpcd status call.
 ROOT=$(cd "$(dirname "$0")/../.." && pwd)
-GL=$ROOT/package/mango2wrt/gl-upgrade/files/usr/sbin/gl-upgrade
-RPCD=$ROOT/package/mango2wrt/gl-upgrade/files/usr/libexec/rpcd/gl-upgrade
+GL=$ROOT/package/mango2/gl-upgrade/files/usr/sbin/gl-upgrade
+RPCD=$ROOT/package/mango2/gl-upgrade/files/usr/libexec/rpcd/gl-upgrade
 T=$(mktemp -d); trap 'rm -rf "$T"' EXIT
 FAIL=0
 ok()   { echo "ok   $1"; }
@@ -133,8 +133,8 @@ out=$(echo '{"enabled": true}' | UPGRADE_BIN="$GL" sh "$RPCD" call set_enabled 2
 check "switch: rpcd set_enabled true" sh -c "echo '$out' | grep -q '\"online_upgrade\": true' && grep -q 'ONLINE_UPGRADE=\"1\"' '$T/local.conf'"
 out=$(echo '{"enabled": false}' | UPGRADE_BIN="$GL" sh "$RPCD" call set_enabled 2>/dev/null)
 check "switch: rpcd set_enabled false" sh -c "echo '$out' | grep -q '\"online_upgrade\": false' && grep -q 'ONLINE_UPGRADE=\"0\"' '$T/local.conf'"
-check "switch: the local file is on the keep list" grep -qx '/etc/gl-upgrade.local' "$ROOT/package/mango2wrt/gl-upgrade/files/lib/upgrade/keep.d/gl-upgrade"
-check "switch: LuCI may call set_enabled" grep -q 'set_enabled' "$ROOT/package/mango2wrt/gl-upgrade/files/usr/share/rpcd/acl.d/luci-app-gl-upgrade.json"
+check "switch: the local file is on the keep list" grep -qx '/etc/gl-upgrade.local' "$ROOT/package/mango2/gl-upgrade/files/lib/upgrade/keep.d/gl-upgrade"
+check "switch: LuCI may call set_enabled" grep -q 'set_enabled' "$ROOT/package/mango2/gl-upgrade/files/usr/share/rpcd/acl.d/luci-app-gl-upgrade.json"
 rm -f "$T/local.conf"
 
 # ---- release candidates (online upgrade found no release, only pre-releases exist) -----------
@@ -205,8 +205,8 @@ ch enable >/dev/null; check "channel: enable keeps the channel" grep -q 'INCLUDE
 ch channel auto >/dev/null; check "channel: switching keeps online upgrade on" grep -q 'ONLINE_UPGRADE="1"' "$LC"
 check "channel: json answer" sh -c "echo '$(ch channel --json)' | grep -q '\"channel\": \"auto\"'"
 mv "$R/latest.json.off" "$R/latest.json"
-check "channel: rpcd and ACL know it" sh -c "grep -q set_channel '$ROOT/package/mango2wrt/gl-upgrade/files/usr/libexec/rpcd/gl-upgrade' && grep -q set_channel '$ROOT/package/mango2wrt/gl-upgrade/files/usr/share/rpcd/acl.d/luci-app-gl-upgrade.json' && grep -q get_channel '$ROOT/package/mango2wrt/gl-upgrade/files/usr/share/rpcd/acl.d/luci-app-gl-upgrade.json'"
-check "channel: view has the selection" grep -q 'sel-channel' "$ROOT/package/mango2wrt/gl-upgrade/files/www/luci-static/resources/view/system/gl-upgrade.js"
+check "channel: rpcd and ACL know it" sh -c "grep -q set_channel '$ROOT/package/mango2/gl-upgrade/files/usr/libexec/rpcd/gl-upgrade' && grep -q set_channel '$ROOT/package/mango2/gl-upgrade/files/usr/share/rpcd/acl.d/luci-app-gl-upgrade.json' && grep -q get_channel '$ROOT/package/mango2/gl-upgrade/files/usr/share/rpcd/acl.d/luci-app-gl-upgrade.json'"
+check "channel: view has the selection" grep -q 'sel-channel' "$ROOT/package/mango2/gl-upgrade/files/www/luci-static/resources/view/system/gl-upgrade.js"
 
 # the status carries the time of the last check (#147)
 mkdir -p "$T/cache"; sed "s|/tmp/gl-upgrade|$T/cache|g" "$RPCD" > "$T/rpcd-cache"

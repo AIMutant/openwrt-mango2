@@ -1,0 +1,7 @@
+#!/bin/sh
+# The official target feed (/targets/ramips/mt7621/packages) has kernel modules for OpenWrt's kernel,
+# not for this one: turn it off where mango2.list names a feed of its own. Runs at every flash.
+L=${MANGO2_APK_REPOS:-/etc/apk/repositories.d}
+grep -q '^https://' "$L/mango2.list" 2>/dev/null || exit 0
+[ -f "$L/distfeeds.list" ] && sed -i 's|^\([^#].*/targets/[^/]*/[^/]*/packages/packages\.adb\)$|# \1 (kernel modules: see mango2.list)|' "$L/distfeeds.list"
+exit 0

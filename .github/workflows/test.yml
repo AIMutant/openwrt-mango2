@@ -1,6 +1,6 @@
 name: test
 
-# Fast checks of the mango2wrt scripts (the image build is build.yml).
+# Fast checks of the openwrt-mango2 scripts (the image build is build.yml).
 on:
   pull_request:
   push:
@@ -26,8 +26,8 @@ jobs:
           tar -xJf /tmp/sc.tar.xz -C /tmp
           sudo install -m 755 /tmp/shellcheck-v0.11.0/shellcheck /usr/local/bin/shellcheck
       - name: Tests
-        run: sh mango2wrt/tests/run.sh
+        run: sh mango2/tests/run.sh
       - name: shellcheck
         run: |
-          shellcheck -S warning -s busybox -e SC3043 mango2wrt/build.sh mango2wrt/tests/*.sh \
-            package/mango2wrt/*/files/usr/sbin/* package/mango2wrt/gl-upgrade/files/usr/libexec/rpcd/gl-upgrade
+          shellcheck -S warning -s busybox -e SC3043 mango2/build.sh mango2/tests/*.sh \
+            package/mango2/*/files/usr/sbin/* package/mango2/gl-upgrade/files/usr/libexec/rpcd/gl-upgrade package/mango2/mango2-feed/files/mango2-feed.defaults

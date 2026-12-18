@@ -3,6 +3,8 @@ include $(TOPDIR)/rules.mk
 PKG_NAME:=gl-upgrade
 PKG_RELEASE:=1
 PKG_LICENSE:=GPL-2.0-only
+# in the target packages of this build: the openwrt-mango2 feed and the ImageBuilder carry them
+PKG_FLAGS:=nonshared
 
 include $(INCLUDE_DIR)/package.mk
 
@@ -18,7 +20,7 @@ define Package/gl-upgrade/description
   Checks the releases of a repository, downloads the sysupgrade image, checks
   its SHA256 and usign signature and flashes it. Off until switched on with
   "gl-upgrade enable". Repository and keys: /etc/gl-upgrade.conf and
-  /etc/gl-upgrade.d (package mango2wrt-release, or an image's own).
+  /etc/gl-upgrade.d (package mango2-release, or an image's own).
 endef
 
 define Package/luci-app-gl-upgrade

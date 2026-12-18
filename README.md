@@ -35,7 +35,7 @@ The rest is OpenWrt as released, including the defaults: **the router is at `192
 
 ## Install
 
-The steps are the same as for mango2wrt-plus, whose documentation covers them in detail: [back up](https://github.com/AIMutant/mango2wrt-plus/blob/main/docs/01-backup.md), [download and check](https://github.com/AIMutant/mango2wrt-plus/blob/main/docs/02-download.md), [flash from GL's firmware or U-Boot](https://github.com/AIMutant/mango2wrt-plus/blob/main/docs/03-flash.md). Take the files from the [releases of this repository](../../releases); `sha256sums.sig` is signed with [`mango2.pub`](package/mango2/mango2-release/files/etc/gl-upgrade.d/mango2.pub).
+The steps are the same as for mango2wrt-plus, whose documentation covers them in detail: [back up](https://github.com/AIMutant/mango2wrt-plus/blob/main/docs/01-backup.md), [download and check this image](https://github.com/AIMutant/mango2wrt-plus/blob/main/docs/02-download.md#modular-openwrt-mango2), [flash from GL's firmware or U-Boot](https://github.com/AIMutant/mango2wrt-plus/blob/main/docs/03-flash.md), then optionally [the installer of mango2wrt-plus](https://github.com/AIMutant/mango2wrt-plus/blob/main/docs/03-flash.md#way-a-the-installer). Take the files from the [releases of this repository](../../releases); `sha256sums.sig` is signed with [`mango2.pub`](package/mango2/mango2-release/files/etc/gl-upgrade.d/mango2.pub).
 
 After flashing, open `http://192.168.1.1`, set a password, and run `mg1300-selftest` on the router.
 

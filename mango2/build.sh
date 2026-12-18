@@ -54,6 +54,8 @@ for o in TARGET_ramips_mt7621_DEVICE_glinet_gl-mg1300 PACKAGE_mango2-tools PACKA
 	grep -q "^CONFIG_$o=y" .config || { echo "CONFIG_$o got lost in make defconfig" >&2; exit 1; }
 done
 
-make download "$@"
-make "$@"
+make download "$@" || make download -j1 V=s
+# once more, one job at a time and with the whole log, when the parallel build fails: a race in
+# parallel make goes away, a real error shows its cause
+make "$@" || make -j1 V=s
 ls -l bin/targets/ramips/mt7621/*gl-mg1300* bin/targets/ramips/mt7621/*imagebuilder* bin/targets/ramips/mt7621/*sdk*

@@ -1,7 +1,9 @@
 include $(TOPDIR)/rules.mk
 
 PKG_NAME:=mt76
-PKG_RELEASE:=3
+# openwrt-mango2: 100 above OpenWrt's (mt7615 patches), so that apk prefers these drivers from the
+# openwrt-mango2 feed over the unpatched ones of OpenWrt's kernel module feed
+PKG_RELEASE:=103
 
 PKG_LICENSE:=BSD-3-Clause-Clear
 PKG_LICENSE_FILES:=

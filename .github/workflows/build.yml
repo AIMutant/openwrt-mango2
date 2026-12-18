@@ -123,8 +123,8 @@ jobs:
           cp bin/targets/ramips/mt7621/*gl-mg1300* "$GITHUB_WORKSPACE/out/"
           if [ "$MANGO2_FULL" = 1 ]; then
             cp bin/targets/ramips/mt7621/*imagebuilder*.tar.zst bin/targets/ramips/mt7621/*sdk*.tar.zst "$GITHUB_WORKSPACE/out/"
-            # the packages of the feed: kernel modules and the packages of this tree, with their index
-            tar -C bin/targets/ramips/mt7621/packages -cf "$GITHUB_WORKSPACE/feed.tar" .
+            # the feed: the packages of this tree and the patched WLAN drivers, with their index
+            tar -C bin/mango2-feed -cf "$GITHUB_WORKSPACE/feed.tar" .
           fi
           cd "$GITHUB_WORKSPACE/out" && sha256sum ./* > sha256sums && ls -l
 
@@ -172,7 +172,7 @@ jobs:
           mkdir -p "$d/$TAG"
           tar -C "$d/$TAG" -xf feed.tar
           cp mango2/openwrt-mango2-apk.pem "$d/openwrt-mango2-apk.pem"
-          ls "$d" | grep '^v' | sort -V | sed 's#.*#- [&](&/packages.adb)#' | { echo "# openwrt-mango2 package feed"; echo; echo "Kernel modules and packages per release; key: [openwrt-mango2-apk.pem](openwrt-mango2-apk.pem)."; echo; cat; } > "$d/index.md"
+          ls "$d" | grep '^v' | sort -V | sed 's#.*#- [&](&/packages.adb)#' | { echo "# openwrt-mango2 package feed"; echo; echo "The packages of openwrt-mango2 and its WLAN drivers per release (up to v25.12.6-mango2.1-rc2 also every kernel module); key: [openwrt-mango2-apk.pem](openwrt-mango2-apk.pem)."; echo; cat; } > "$d/index.md"
           cd "$d"
           git add -A
           # a re-run with the same packages has nothing to commit

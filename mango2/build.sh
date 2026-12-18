@@ -45,7 +45,6 @@ cat > .config <<-CFG
 	# the kernel as OpenWrt's release builds configure it (config.buildinfo of the target): no symbol
 	# table, debug information collected. Its configuration gives the hash in the version of every
 	# kernel module, and only with the same hash do OpenWrt's kernel modules fit this kernel.
-	# Also needed: no rustc on the PATH (the kernel notes its abilities in its configuration).
 	# CONFIG_KERNEL_KALLSYMS is not set
 	CONFIG_COLLECT_KERNEL_DEBUG=y
 	CONFIG_REPRODUCIBLE_DEBUG_INFO=y

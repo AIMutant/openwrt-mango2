@@ -4,9 +4,30 @@
 
 > [!NOTE]
 > This is the **GL-MG1300 "Mango 2"** (MediaTek MT7621, 128 MB RAM, 128 MB NAND, dual-band MT7615 Wi-Fi). It is **not** the older **GL-MT300N-V2 "Mango v2"** (MT7628, 2.4 GHz only), which upstream OpenWrt supports already. Look at the label on the bottom: it says GL-MG1300.
- Upstream OpenWrt has no image for this travel router, and GL.iNet's own firmware stays on OpenWrt 22.03. This repository is the OpenWrt source tree of a release (now **25.12.6**) with the commits that the Mango 2 needs, and nothing else: standard LuCI, standard settings, `apk`.
 
-Want a travel router (start page, VPN on the slide switch with kill switch, hotel logins, failover, guest Wi-Fi, Control Room theme and more)? That is **[mango2wrt-plus](https://github.com/AIMutant/mango2wrt-plus)**: apk packages for this image. Its installer asks what you want and adds it, no other flash needed:
+Upstream OpenWrt has no image for this travel router, and GL.iNet's own firmware stays on OpenWrt 22.03. This repository is the OpenWrt source tree of a release (now **25.12.6**) with the commits that the Mango 2 needs, and nothing else: standard LuCI, standard settings, `apk`.
+
+## Want a travel router? mango2wrt-plus
+
+This image is plain OpenWrt on purpose. Everything that makes the Mango 2 a travel router is in **[mango2wrt-plus](https://github.com/AIMutant/mango2wrt-plus)**: apk packages for this image, from a feed of their own, updated with `apk upgrade`. What it adds:
+
+| | |
+|---|---|
+| **Start page and easy view** | big tiles for internet, VPN, Wi-Fi with QR code, devices and updates; a short menu *Travel* with every page, the full LuCI menu one click away ([pages](https://github.com/AIMutant/mango2wrt-plus/blob/main/docs/16-control-room-theme.md#start-page)) |
+| **Wi-Fi uplink** | hotel, train and phone hotspot with Travelmate: scan, tap, password; saved networks in order, login pages, MAC address per network ([docs](https://github.com/AIMutant/mango2wrt-plus/blob/main/docs/19-internet.md#travelmate-hotel-and-airport-wi-fi)) |
+| **VPN on the slide switch** | paste the WireGuard configuration, the switch turns the tunnel on and off, the LEDs show its state ([docs](https://github.com/AIMutant/mango2wrt-plus/blob/main/docs/08-slide-switch.md)) |
+| **Kill switch and hotel login** | devices reach the internet only through the tunnel; a hotel login opens it for 5 minutes ([docs](https://github.com/AIMutant/mango2wrt-plus/blob/main/docs/08-slide-switch.md#kill-switch-and-hotel-login)) |
+| **DNS with the VPN** | only the VPN's DNS while the tunnel is up, internal domains of the network behind it ([docs](https://github.com/AIMutant/mango2wrt-plus/blob/main/docs/08-slide-switch.md#dns-while-the-tunnel-is-up)) |
+| **Failover** | cable, USB tethering and Wi-Fi uplink checked with pings, traffic moves to one that works ([docs](https://github.com/AIMutant/mango2wrt-plus/blob/main/docs/19-internet.md#fallback-order-and-failover-wired-tethering-wi-fi)) |
+| **Devices, guest Wi-Fi and more** | who is connected, names and blocks; guest Wi-Fi with QR code; schedule, LEDs by state, VPN exceptions, WireGuard server, diagnose ([docs](https://github.com/AIMutant/mango2wrt-plus/blob/main/docs/17-more-functions.md)) |
+| **Setup assistant** | password, Wi-Fi, country and time zone in one step after the flash ([docs](https://github.com/AIMutant/mango2wrt-plus/blob/main/docs/06-tweaks.md#first-things-after-the-flash)) |
+| **Control Room theme** | dark, light and mono; also on its own on any OpenWrt 25.12 ([docs](https://github.com/AIMutant/mango2wrt-plus/blob/main/docs/16-control-room-theme.md)) |
+| **Capture hotspot** | tcpdump, monitor mode and a capture page for your own network ([docs](https://github.com/AIMutant/mango2wrt-plus/blob/main/docs/14-sniffing.md)) |
+| **Move from GL.iNet's firmware** | export and import of Wi-Fi, WireGuard and LAN settings ([docs](https://github.com/AIMutant/mango2wrt-plus/blob/main/docs/13-config-migration.md)) |
+
+All of it, with defaults and how to undo each change: [Tweaks](https://github.com/AIMutant/mango2wrt-plus/blob/main/docs/06-tweaks.md) and [Changes to OpenWrt](https://github.com/AIMutant/mango2wrt-plus/blob/main/docs/00-changes-from-openwrt.md). Most of it is off until you switch it on.
+
+Its installer asks which packages you want and adds them, no other flash needed; settings stay:
 
 ```sh
 wget -O /tmp/install.sh https://aimutant.github.io/mango2wrt-plus/install.sh && sh /tmp/install.sh

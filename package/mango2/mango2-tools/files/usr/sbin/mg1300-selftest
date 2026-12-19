@@ -40,8 +40,11 @@ fi
 # 4 free flash and RAM
 free_kb=$(df -k /overlay 2>/dev/null | awk 'NR==2 {print $4}')
 if [ -n "$free_kb" ] && [ "$free_kb" -ge 4096 ] 2>/dev/null; then ok "free flash: $((free_kb / 1024)) MB"; else warn "free flash is low or unknown (${free_kb:-?} KB)"; fi
+# MemAvailable leaves out the 16 MB that OpenWrt keeps free for the Wi-Fi drivers
+# (vm.min_free_kbytes); with everything of mango2wrt-plus running about 25 MB are left, which is
+# fine: below 16 MB it gets tight
 mem_kb=$(awk '/^MemAvailable:/ {print $2}' /proc/meminfo 2>/dev/null)
-if [ -n "$mem_kb" ] && [ "$mem_kb" -ge 30720 ] 2>/dev/null; then ok "free RAM: $((mem_kb / 1024)) MB"; else warn "free RAM is low or unknown (${mem_kb:-?} KB)"; fi
+if [ -n "$mem_kb" ] && [ "$mem_kb" -ge 16384 ] 2>/dev/null; then ok "free RAM: $((mem_kb / 1024)) MB"; else warn "free RAM is low or unknown (${mem_kb:-?} KB)"; fi
 
 # 5 radios: the MT7615 shows up as two phys (2.4 and 5 GHz)
 phys=$(ls -d /sys/class/ieee80211/phy* 2>/dev/null | wc -l)

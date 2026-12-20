@@ -5,7 +5,7 @@
 > [!NOTE]
 > This is the **GL-MG1300 "Mango 2"** (MediaTek MT7621, 128 MB RAM, 128 MB NAND, dual-band MT7615 Wi-Fi). It is **not** the older **GL-MT300N-V2 "Mango v2"** (MT7628, 2.4 GHz only), which upstream OpenWrt supports already. Look at the label on the bottom: it says GL-MG1300.
 
-Upstream OpenWrt has no image for this travel router, and GL.iNet's own firmware stays on OpenWrt 22.03. This repository is the OpenWrt source tree of a release (now **25.12.6**) with the commits that the Mango 2 needs, and nothing else: standard LuCI, standard settings, `apk`.
+Upstream OpenWrt has no image for this travel router, and GL.iNet's own firmware stays on OpenWrt 22.03. This repository is the OpenWrt source tree of a release (now **25.12.7**) with the commits that the Mango 2 needs, and nothing else: standard LuCI, standard settings, `apk`.
 
 ## Want a travel router? mango2wrt-plus
 
@@ -40,7 +40,7 @@ mango2wrt-plus also has a complete image, built from the ImageBuilder of this tr
 
 ## What differs from OpenWrt
 
-Everything is in the commits on top of the OpenWrt tag; `git log v25.12.6..` lists them.
+Everything is in the commits on top of the OpenWrt tag; `git log v25.12.7..` lists them.
 
 | Commit | What | Default |
 |---|---|---|

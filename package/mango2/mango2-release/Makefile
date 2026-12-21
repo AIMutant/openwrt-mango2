@@ -33,6 +33,8 @@ define Package/mango2-release/install
 	$(INSTALL_DIR) $(1)/etc/gl-upgrade.d
 	$(INSTALL_CONF) ./files/etc/gl-upgrade.conf $(1)/etc/
 	$(INSTALL_DATA) ./files/etc/gl-upgrade.d/mango2.pub $(1)/etc/gl-upgrade.d/
+	$(INSTALL_DIR) $(1)/etc/uci-defaults
+	$(INSTALL_BIN) ./files/etc/uci-defaults/49-mango2-image-name $(1)/etc/uci-defaults/
 endef
 
 $(eval $(call BuildPackage,mango2-release))

@@ -27,12 +27,18 @@ MANGO2_VERSION=${MANGO2_VERSION:-$(git -C "$TREE" rev-parse --abbrev-ref HEAD)-$
 # ---- which TravelWrt release -----------------------------------------------------------------------
 rc=0
 case $MANGO2_VERSION in *-rc[0-9]*) rc=1 ;; esac
+API=https://api.github.com/repos/$REPO
+api() { curl -fsSL ${GH_TOKEN:+-H "Authorization: Bearer $GH_TOKEN"} "$API/$1"; }
+tags() { sed -n 's/^ *"tag_name": *"\(v[0-9.]*-mg1300\.[0-9]*\(-rc[0-9]*\)\{0,1\}\)",*$/\1/p'; }
 if [ -z "${TRAVELWRT_REF:-}" ]; then
-	# releases come newest first; a release of this tree takes only a release of TravelWrt
-	TRAVELWRT_REF=$(curl -fsSL ${GH_TOKEN:+-H "Authorization: Bearer $GH_TOKEN"} "https://api.github.com/repos/$REPO/releases?per_page=30" \
-		| sed -n 's/^ *"tag_name": *"\(v[0-9.]*-mg1300\.[0-9]*\(-rc[0-9]*\)\{0,1\}\)",*$/\1/p' \
-		| { if [ "$rc" = 1 ]; then cat; else grep -v -- '-rc'; fi; } | head -n 1)
-	[ -n "$TRAVELWRT_REF" ] || { echo "no release of $REPO to build with" >&2; exit 1; }
+	# a release takes TravelWrt's latest final release (GitHub's "latest" never is a pre-release), a
+	# release candidate the newest release of all (they come newest first)
+	if [ "$rc" = 1 ]; then
+		TRAVELWRT_REF=$(api 'releases?per_page=10' | tags | head -n 1)
+	else
+		TRAVELWRT_REF=$(api releases/latest 2>/dev/null | tags | head -n 1)
+	fi
+	[ -n "$TRAVELWRT_REF" ] || { echo "no $([ "$rc" = 1 ] || echo 'final ')release of $REPO to build with: release TravelWrt first, or name one in TRAVELWRT_REF" >&2; exit 1; }
 fi
 case $TRAVELWRT_REF in
 	v[0-9]*-mg1300.[0-9]*-rc[0-9]*) [ "$rc" = 1 ] || { echo "$TRAVELWRT_REF is a release candidate, $MANGO2_VERSION is not" >&2; exit 1; } ;;
@@ -47,8 +53,12 @@ case $TRAVELWRT_REF in *-rc[0-9]*) SERIES=$SERIES-rc ;; esac
 echo "TravelWrt $TRAVELWRT_REF ($PV) from $FEED_BASE/$SERIES"
 
 rm -rf "$W"; mkdir -p "$W"
-git clone -q --depth 1 --branch "$TRAVELWRT_REF" "https://github.com/$REPO" "$W/travelwrt"
+git clone -q --depth 1 --branch "$TRAVELWRT_REF" "${TRAVELWRT_GIT:-https://github.com/$REPO}" "$W/travelwrt"
 T=$W/travelwrt
+# releases up to rc5 took their images from TravelWrt's own releases: their online upgrade would
+# look in the wrong place, under the wrong name
+grep -q '^IMAGE_ASSET_NAME="mango2-travelwrt.bin"' "$T/rootfs/etc/gl-upgrade.conf" 2>/dev/null \
+	|| { echo "TravelWrt $TRAVELWRT_REF is older than the images of openwrt-mango2 (its online upgrade does not take mango2-travelwrt.bin)" >&2; exit 1; }
 
 # ---- the ImageBuilder ------------------------------------------------------------------------------
 I=$W/ib

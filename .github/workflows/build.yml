@@ -119,8 +119,6 @@ jobs:
         env:
           MANGO2_VERSION: ${{ inputs.release_tag || github.ref_name }}
           MANGO2_FULL: ${{ (inputs.release_tag != '' || inputs.full) && '1' || '0' }}
-          TRAVELWRT_REF: ${{ inputs.travelwrt_ref }}
-          GH_TOKEN: ${{ github.token }}
           MG1300_CCACHE_DIR: /mnt/ccache
           MG1300_DL_DIR: /mnt/dl
           CCACHE_COMPILERCHECK: content
@@ -139,12 +137,24 @@ jobs:
             cp bin/targets/ramips/mt7621/*imagebuilder*.tar.zst bin/targets/ramips/mt7621/*sdk*.tar.zst "$out/"
             # the feed: the packages of this tree and the patched WLAN drivers, with their index
             tar -C bin/mango2-feed -cf "$GITHUB_WORKSPACE/feed.tar" .
-            # the TravelWrt image, with this build's ImageBuilder (a few minutes)
-            OUT=bin/travelwrt mango2/travelwrt.sh
-            cp bin/travelwrt/mango2-travelwrt.manifest "$out/"
-            cp bin/travelwrt/mango2-travelwrt.bin "$rel/"
           fi
-          cd "$rel" && sha256sum ./* > sha256sums && ls -l
+
+      # The TravelWrt image, with this build's ImageBuilder (a few minutes); a step of its own, so
+      # that only it sees the token (a read of TravelWrt's releases)
+      - name: TravelWrt image
+        if: inputs.release_tag != '' || inputs.full
+        env:
+          MANGO2_VERSION: ${{ inputs.release_tag || github.ref_name }}
+          TRAVELWRT_REF: ${{ inputs.travelwrt_ref }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cd /mnt/build/tree
+          OUT=bin/travelwrt mango2/travelwrt.sh
+          cp bin/travelwrt/mango2-travelwrt.manifest "$GITHUB_WORKSPACE/out/"
+          cp bin/travelwrt/mango2-travelwrt.bin "$GITHUB_WORKSPACE/rel/"
+
+      - name: Checksums
+        run: cd rel && sha256sum ./* > sha256sums && ls -l
 
       # Without the secret nothing is signed, and a release stops: the image ships the public key,
       # so routers would refuse an unsigned release.

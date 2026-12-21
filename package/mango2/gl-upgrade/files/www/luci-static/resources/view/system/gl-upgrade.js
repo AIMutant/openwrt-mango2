@@ -65,7 +65,9 @@ return view.extend({
 
 		var localVer = statusData.local_version || 'unknown';
 		var remoteVer = statusData.remote_version || 'unknown';
-		var publishedAt = statusData.published_at || '-';
+		/* the router's local time, not the raw ISO time of GitHub (mango2wrt-plus#230) */
+		var when = function(iso) { var d = iso ? new Date(iso) : null; return (d && !isNaN(d)) ? d.toLocaleString() : '-'; };
+		var publishedAt = when(statusData.published_at);
 		var updateAvailable = !!statusData.update_available;
 
 		var disabled = !!statusData.disabled || statusData.online_upgrade === false;
@@ -91,33 +93,33 @@ return view.extend({
 
 		// Status Section
 		var section = E('div', { 'class': 'cbi-section' }, [
-			E('legend', {}, _('Firmware Status'))
+			E('legend', {}, _('Firmware status'))
 		]);
 
 		var statusBadge;
 		if (remoteVer === 'unknown') {
 			statusBadge = E('span', { 'class': 'badge badge-neutral' }, _('Not checked yet'));
 		} else if (updateAvailable) {
-			statusBadge = E('span', { 'class': 'badge badge-success' }, _('Update Available'));
+			statusBadge = E('span', { 'class': 'badge badge-success' }, _('Update available'));
 		} else {
 			statusBadge = E('span', { 'class': 'badge badge-info' }, _('Up to date'));
 		}
 
 		var table = E('table', { 'class': 'table' }, [
 			E('tr', { 'class': 'tr' }, [
-				E('td', { 'class': 'td left', 'width': '33%' }, _('Device Model')),
+				E('td', { 'class': 'td left', 'width': '33%' }, _('Device model')),
 				E('td', { 'class': 'td left' }, 'GL.iNet GL-MG1300')
 			]),
 			E('tr', { 'class': 'tr' }, [
-				E('td', { 'class': 'td left' }, _('Installed Version')),
+				E('td', { 'class': 'td left' }, _('Installed version')),
 				E('td', { 'class': 'td left', 'id': 'val-local-ver' }, [ localVer ])
 			]),
 			E('tr', { 'class': 'tr' }, [
-				E('td', { 'class': 'td left' }, _('Latest Release')),
+				E('td', { 'class': 'td left' }, _('Latest release')),
 				E('td', { 'class': 'td left', 'id': 'val-remote-ver' }, [ remoteVer === 'unknown' ? _('not checked yet') : remoteVer ].concat(releaseLinks(statusData)))
 			]),
 			E('tr', { 'class': 'tr' }, [
-				E('td', { 'class': 'td left' }, _('Published Date')),
+				E('td', { 'class': 'td left' }, _('Published')),
 				E('td', { 'class': 'td left', 'id': 'val-published' }, [ publishedAt ])
 			]),
 			E('tr', { 'class': 'tr' }, [
@@ -142,11 +144,11 @@ return view.extend({
 			'class': 'cbi-button cbi-button-action',
 			'click': ui.createHandlerFn(this, function() {
 				checkBtn.setAttribute('disabled', 'disabled');
-				checkBtn.innerText = _('Checking...');
+				checkBtn.innerText = _('Checking…');
 
 				return callCheck().then(function(res) {
 					checkBtn.removeAttribute('disabled');
-					checkBtn.innerText = _('Check for Updates');
+					checkBtn.innerText = _('Check for updates');
 
 					if (res.disabled) {
 						ui.addNotification(null, E('p', _('Online upgrade is switched off in /etc/gl-upgrade.conf.')), 'info');
@@ -172,12 +174,12 @@ return view.extend({
 					}
 
 					var elPub = document.getElementById('val-published');
-					if (elPub) elPub.innerText = res.published_at || '-';
+					if (elPub) elPub.innerText = when(res.published_at);
 
 					var badgeNode = document.getElementById('val-status-badge');
 					if (badgeNode) {
 						dom.content(badgeNode, res.update_available ?
-							E('span', { 'class': 'badge badge-success' }, _('Update Available')) :
+							E('span', { 'class': 'badge badge-success' }, _('Update available')) :
 							E('span', { 'class': 'badge badge-info' }, _('Up to date'))
 						);
 					}
@@ -198,11 +200,11 @@ return view.extend({
 					}
 				}).catch(function(err) {
 					checkBtn.removeAttribute('disabled');
-					checkBtn.innerText = _('Check for Updates');
+					checkBtn.innerText = _('Check for updates');
 					ui.addNotification(null, E('p', [ err.message || err ]), 'danger');
 				});
 			})
-		}, _('Check for Updates'));
+		}, _('Check for updates'));
 
 		var flashBtn = E('button', {
 			'class': 'cbi-button cbi-button-positive important',
@@ -220,7 +222,7 @@ return view.extend({
 					return;
 				}
 
-				ui.showModal(_('Upgrading Firmware...'), [
+				ui.showModal(_('Upgrading firmware…'), [
 					E('p', { 'class': 'spinning' },
 						_('Downloading release from GitHub, verifying checksums, and flashing. Do NOT power off the router! This will take 2-3 minutes.')
 					)
@@ -228,7 +230,7 @@ return view.extend({
 
 				return callUpgrade(keep).then(function(res) {
 					window.setTimeout(function() {
-						ui.showModal(_('Rebooting...'), [
+						ui.showModal(_('Rebooting…'), [
 							E('p', { 'class': 'spinning' }, _('System is flashing and rebooting. Waiting for connection to resume...'))
 						]);
 					}, 15000);
@@ -239,10 +241,10 @@ return view.extend({
 					ui.addNotification(null, E('p', [ err.message || err ]), 'danger');
 				});
 			})
-		}, _('Upgrade Firmware'));
+		}, _('Upgrade firmware'));
 
 		var formGroup = E('div', { 'class': 'cbi-value' }, [
-			E('label', { 'class': 'cbi-value-title', 'for': 'cb-keep-settings' }, _('Keep Settings')),
+			E('label', { 'class': 'cbi-value-title', 'for': 'cb-keep-settings' }, _('Keep settings')),
 			E('div', { 'class': 'cbi-value-field' }, [
 				keepSettingsCb,
 				E('span', { 'class': 'cbi-value-description' }, _(' Preserve current configuration files across upgrade.'))
@@ -251,7 +253,7 @@ return view.extend({
 
 		var channelSel = E('select', { 'class': 'cbi-input-select', 'id': 'sel-channel', 'change': function(ev) {
 			return callSetChannel(ev.target.value).then(function() {
-				ui.addNotification(null, E('p', {}, _('Saved. Press "Check for Updates" to look again.')), 'info');
+				ui.addNotification(null, E('p', {}, _('Saved. Press "Check for updates" to look again.')), 'info');
 			});
 		} }, [
 			[ 'stable', _('Final releases only') ],
@@ -292,7 +294,7 @@ return view.extend({
 		body.appendChild(E('div', { 'class': 'cbi-section' }, [
 			E('h3', {}, [ _('Backup, or flash a file by hand') ]),
 			E('p', {}, [ _('Save a backup of the settings before an update. The same page flashes a firmware file you downloaded: compare its SHA256 with sha256sums of the release first, and keep the settings for an update; leave them behind only for a fresh start.') ]),
-			E('a', { 'class': 'btn cbi-button', 'href': L.url('admin/system/flash') }, [ _('Backup / Flash Firmware') ])
+			E('a', { 'class': 'btn cbi-button', 'href': L.url('admin/system/flash') }, [ _('Backup / flash firmware') ])
 		]));
 		/* links to the advanced pages, where an image built on this one has them (mango2wrt-plus) */
 		const more = E('div');

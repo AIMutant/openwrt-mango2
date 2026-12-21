@@ -12,6 +12,6 @@ Include the release version, what you found and how to reproduce it. Do not incl
 
 ## Scope
 
-In scope: what this repository adds to OpenWrt: the device support of the GL-MG1300, the packages in `package/mango2/` (self-test, online upgrade, release source, feed), `mango2/`, the CI workflows, the release, the package feed and its signing.
+In scope: what this repository adds to OpenWrt: the device support of the GL-MG1300, the packages in `package/mango2/` (self-test, online upgrade, release source, feed), `mango2/`, the CI workflows, the releases with both images (plain and TravelWrt), the package feed and its signing. TravelWrt's own packages: [AIMutant/travelwrt](https://github.com/AIMutant/travelwrt/security).
 
 Out of scope: vulnerabilities in OpenWrt, the Linux kernel or packages themselves; report those to OpenWrt (https://openwrt.org/contact). The travel-router functions are in TravelWrt.

@@ -29,5 +29,5 @@ jobs:
         run: sh mango2/tests/run.sh
       - name: shellcheck
         run: |
-          shellcheck -S warning -s busybox -e SC3043 mango2/build.sh mango2/tests/*.sh \
+          shellcheck -S warning -s busybox -e SC3043 mango2/build.sh mango2/travelwrt.sh mango2/tests/*.sh \
             package/mango2/*/files/usr/sbin/* package/mango2/gl-upgrade/files/usr/libexec/rpcd/gl-upgrade package/mango2/mango2-feed/files/mango2-feed.defaults

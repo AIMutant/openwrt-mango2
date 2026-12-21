@@ -22,7 +22,7 @@ RELEASES_API_URL="${RELEASES_API_URL%/}"
 # 0 = online upgrade is switched off (the default of the image: the router does not contact GitHub by itself)
 ONLINE_UPGRADE="${ONLINE_UPGRADE:-1}"
 EXPECTED_BOARD="${EXPECTED_BOARD:-glinet,gl-mg1300}"
-IMAGE_ASSET_NAME="${IMAGE_ASSET_NAME:-openwrt-ramips-mt7621-glinet_gl-mg1300-squashfs-sysupgrade.bin}"
+IMAGE_ASSET_NAME="${IMAGE_ASSET_NAME:-mango2-openwrt.bin}"
 CHECKSUM_ASSET_NAME="${CHECKSUM_ASSET_NAME:-sha256sums}"
 SIGNATURE_ASSET_NAME="${SIGNATURE_ASSET_NAME:-sha256sums.sig}"
 # Public keys (usign, *.pub). As soon as one is present, a release must carry a

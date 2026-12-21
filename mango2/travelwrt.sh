@@ -55,7 +55,8 @@ I=$W/ib
 mkdir -p "$I"
 tar -C "$I" --strip-components=1 -xf "$IB"
 VER=$(sed -n 's/^VERSION_NUMBER:=$(if $(VERSION_NUMBER),$(VERSION_NUMBER),\(.*\))$/\1/p' "$TREE/include/version.mk")
-ARCH=$(sed -n 's/^CONFIG_TARGET_ARCH_PACKAGES="\(.*\)"$/\1/p' "$I/.config")
+# the package architecture: from the build's configuration, else the ImageBuilder's
+ARCH=$(cat "$TREE/.config" "$I/.config" 2>/dev/null | sed -n 's/^CONFIG_TARGET_ARCH_PACKAGES="\(.*\)"$/\1/p' | head -n 1)
 [ -n "$VER" ] && [ -n "$ARCH" ] || { echo "no OpenWrt version or package architecture" >&2; exit 1; }
 # the ImageBuilder carries all packages of this build (kernel modules included); the rest come from
 # OpenWrt's feeds of the same release, TravelWrt's from its feed

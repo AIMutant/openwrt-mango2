@@ -7,7 +7,7 @@ body:
       value: |
         This repository is plain OpenWrt for the GL-MG1300 (Mango 2, MT7621), not the GL-MT300N-V2 (Mango).
         Problems with the travel-router functions (start page, VPN switch, theme) belong to
-        [mango2wrt-plus](https://github.com/AIMutant/mango2wrt-plus/issues).
+        [TravelWrt](https://github.com/AIMutant/travelwrt/issues).
   - type: input
     id: version
     attributes:

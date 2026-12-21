@@ -33,7 +33,7 @@ out=$(MG1300_SELFTEST_D=$T/d MG1300_SYSINFO=$T/board sh "$S" --offline 2>&1)
 echo "$out" | grep -q '^ok    extra check ran' && ok "selftest.d: checks run" || fail "selftest.d: checks run"
 echo "$out" | grep -q '^WARN  extra warning' && ok "selftest.d: warnings count" || fail "selftest.d: warnings count"
 
-# free RAM: OpenWrt keeps 16 MB back for the Wi-Fi drivers, a full mango2wrt-plus leaves about 25 MB
+# free RAM: OpenWrt keeps 16 MB back for the Wi-Fi drivers, a full TravelWrt leaves about 25 MB
 grep -q '"$mem_kb" -ge 16384' "$S" && ok "free RAM warns below 16 MB available" || fail "free RAM warns below 16 MB available"
 
 exit $FAIL

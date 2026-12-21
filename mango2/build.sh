@@ -14,12 +14,12 @@
 #                     OpenWrt makes a new one (a test build)
 #
 # With MANGO2_FULL=1 besides the image: every kernel module (for the package feed), the ImageBuilder
-# and the SDK, with which mango2wrt-plus builds its packages and images in minutes.
+# and the SDK, with which TravelWrt builds its packages and images in minutes.
 set -eu
 TREE=$(cd "$(dirname "$0")/.." && pwd)
 cd "$TREE"
 
-# Every build gets the time of its own commit (#173 of mango2wrt-plus): OpenWrt release tags carry
+# Every build gets the time of its own commit (#173 of TravelWrt): OpenWrt release tags carry
 # a fixed version.date, and with it every file of every image had the same time, so browsers
 # kept old LuCI files after an update.
 git log -1 --format=%ct > version.date

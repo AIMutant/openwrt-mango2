@@ -11,8 +11,8 @@ body:
   - type: input
     id: version
     attributes:
-      label: Release or commit
-      placeholder: v25.12.7-mango2.1
+      label: Release or commit, and which image
+      placeholder: v25.12.7-mango2.2, mango2-travelwrt.bin
     validations:
       required: true
   - type: textarea

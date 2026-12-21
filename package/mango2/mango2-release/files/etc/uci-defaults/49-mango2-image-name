@@ -1,0 +1,11 @@
+#!/bin/sh
+# Releases up to v25.12.7-mango2.1-rc1 named the image openwrt-ramips-mt7621-glinet_gl-mg1300-
+# squashfs-sysupgrade.bin, later ones mango2-openwrt.bin. A /etc/gl-upgrade.conf changed by hand
+# stays on update (a conffile); the name in it, and in gl-upgrade.local, follows here.
+for f in "${GL_UPGRADE_CONF:-/etc/gl-upgrade.conf}" "${GL_UPGRADE_LOCAL:-/etc/gl-upgrade.local}"; do
+	[ -f "$f" ] || continue
+	grep -q 'IMAGE_ASSET_NAME="openwrt-ramips-mt7621-glinet_gl-mg1300-squashfs-sysupgrade\.bin"' "$f" || continue
+	sed -i 's#IMAGE_ASSET_NAME="openwrt-ramips-mt7621-glinet_gl-mg1300-squashfs-sysupgrade\.bin"#IMAGE_ASSET_NAME="mango2-openwrt.bin"#' "$f"
+	logger -t mango2-release "online upgrade: the image is mango2-openwrt.bin now ($f)" 2>/dev/null
+done
+exit 0

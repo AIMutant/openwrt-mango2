@@ -49,7 +49,7 @@ check "on: no disabled answer" sh -c "! grep -q disabled '$T/o'"
 
 # ---- signed releases (#4): fake server via a fake curl, fake usign -----------
 R=$T/rel; mkdir -p "$R" "$T/bin" "$T/keys" "$T/dl"
-IMG=openwrt-ramips-mt7621-glinet_gl-mg1300-squashfs-sysupgrade.bin
+IMG=mango2-openwrt.bin
 echo "image" > "$R/$IMG"; (cd "$R" && sha256sum "$IMG" > sha256sums)
 echo "good" > "$R/sha256sums.sig"
 cat > "$R/latest.json" <<J

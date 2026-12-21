@@ -1,11 +1,15 @@
 name: Build
 
-# Builds the GL-MG1300 image of this tree. A manual run without "release_tag" builds only the image
-# (about half an hour) and keeps it as a workflow artifact; "full" adds every kernel module, the
-# ImageBuilder and the SDK, as a release does. With "release_tag" it builds all of that on the
-# default branch, signs sha256sums, publishes a GitHub release (draft first, published once every
-# file is attached) and puts the packages of the build on the feed (branch gh-pages, GitHub Pages):
+# Builds the GL-MG1300 images of this tree. A manual run without "release_tag" builds only the plain
+# image (about half an hour) and keeps it as a workflow artifact; "full" adds every kernel module,
+# the ImageBuilder, the SDK and with them the TravelWrt image (mango2/travelwrt.sh), as a release
+# does. With "release_tag" it builds all of that on the default branch, signs sha256sums, publishes
+# a GitHub release (draft first, published once every file is attached) and puts the packages of
+# the build on the feed (branch gh-pages, GitHub Pages):
 # https://aimutant.github.io/openwrt-mango2/<tag>/packages.adb
+# A release carries only what is needed: the two images under short fixed names (the online
+# upgrade looks for them), sha256sums and its signature. Everything else of the build (ImageBuilder,
+# SDK, initramfs kernel, manifests) is in the workflow artifact.
 on:
   workflow_dispatch:
     inputs:
@@ -19,6 +23,11 @@ on:
         required: false
         default: false
         type: boolean
+      travelwrt_ref:
+        description: "TravelWrt release for its image (vX.Y.Z-mg1300.N[-rcM]). Empty: its newest (a release candidate only for a -rc tag)."
+        required: false
+        default: ""
+        type: string
 
 concurrency:
   group: openwrt-mango2-${{ inputs.release_tag != '' && 'release' || github.ref }}
@@ -119,14 +128,33 @@ jobs:
           start=$(date +%s)
           mango2/build.sh -j"$(nproc)"
           echo "build took $(( ($(date +%s) - start) / 60 )) min"
-          mkdir -p "$GITHUB_WORKSPACE/out"
-          cp bin/targets/ramips/mt7621/*gl-mg1300* "$GITHUB_WORKSPACE/out/"
+          # out: everything of the build (the workflow artifact); rel: the release
+          out=$GITHUB_WORKSPACE/out rel=$GITHUB_WORKSPACE/rel
+          mkdir -p "$out" "$rel"
+          cp bin/targets/ramips/mt7621/*gl-mg1300* "$out/"
+          cp bin/targets/ramips/mt7621/*gl-mg1300-squashfs-sysupgrade.bin "$rel/mango2-openwrt.bin"
           if [ "$MANGO2_FULL" = 1 ]; then
-            cp bin/targets/ramips/mt7621/*imagebuilder*.tar.zst bin/targets/ramips/mt7621/*sdk*.tar.zst "$GITHUB_WORKSPACE/out/"
+            cp bin/targets/ramips/mt7621/*imagebuilder*.tar.zst bin/targets/ramips/mt7621/*sdk*.tar.zst "$out/"
             # the feed: the packages of this tree and the patched WLAN drivers, with their index
             tar -C bin/mango2-feed -cf "$GITHUB_WORKSPACE/feed.tar" .
           fi
-          cd "$GITHUB_WORKSPACE/out" && sha256sum ./* > sha256sums && ls -l
+
+      # The TravelWrt image, with this build's ImageBuilder (a few minutes); a step of its own, so
+      # that only it sees the token (a read of TravelWrt's releases)
+      - name: TravelWrt image
+        if: inputs.release_tag != '' || inputs.full
+        env:
+          MANGO2_VERSION: ${{ inputs.release_tag || github.ref_name }}
+          TRAVELWRT_REF: ${{ inputs.travelwrt_ref }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cd /mnt/build/tree
+          OUT=bin/travelwrt mango2/travelwrt.sh
+          cp bin/travelwrt/mango2-travelwrt.manifest "$GITHUB_WORKSPACE/out/"
+          cp bin/travelwrt/mango2-travelwrt.bin "$GITHUB_WORKSPACE/rel/"
+
+      - name: Checksums
+        run: cd rel && sha256sum ./* > sha256sums && ls -l
 
       # Without the secret nothing is signed, and a release stops: the image ships the public key,
       # so routers would refuse an unsigned release.
@@ -144,15 +172,17 @@ jobs:
           USIGN=/mnt/build/tree/staging_dir/host/bin/usign
           umask 077; key=$(mktemp); trap 'rm -f "$key"' EXIT
           printf '%s\n' "$USIGN_SECRET_KEY" > "$key"
-          "$USIGN" -S -m out/sha256sums -s "$key" -x out/sha256sums.sig
-          "$USIGN" -V -q -m out/sha256sums -p "$pub" -x out/sha256sums.sig || {
+          "$USIGN" -S -m rel/sha256sums -s "$key" -x rel/sha256sums.sig
+          "$USIGN" -V -q -m rel/sha256sums -p "$pub" -x rel/sha256sums.sig || {
             echo "::error::The signature does not match $pub" >&2; exit 1; }
 
       - name: Keep the images
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: openwrt-mango2-gl-mg1300
-          path: out/
+          path: |
+            out/
+            rel/
 
       # The feed first: a published release always has its packages (its images point apk there)
       - name: Put the packages on the feed
@@ -190,9 +220,14 @@ jobs:
           [[ "$TAG" == *-rc* ]] && flags+=(--prerelease)
           notes=$(mktemp)
           {
-            echo "OpenWrt for the GL.iNet GL-MG1300 (Mango 2): the OpenWrt release of this tree with the device support and nothing else; see the README."
+            echo "OpenWrt for the GL.iNet GL-MG1300 (Mango 2); see the README."
             echo
-            echo "Flash \`openwrt-ramips-mt7621-glinet_gl-mg1300-squashfs-sysupgrade.bin\`. Check it first:"
+            echo "| File | What it is |"
+            echo "|---|---|"
+            echo "| \`mango2-openwrt.bin\` | plain OpenWrt with the device support and nothing else |"
+            echo "| \`mango2-travelwrt.bin\` | the same with [TravelWrt](https://github.com/AIMutant/travelwrt) $(sed -n 's/^mango2-plus - //p' out/mango2-travelwrt.manifest 2>/dev/null): the travel-router interface, ready to use |"
+            echo
+            echo "Check the file before you flash it:"
             echo
             echo '```'
             echo "sha256sum -c sha256sums --ignore-missing"
@@ -200,8 +235,8 @@ jobs:
             echo
             echo "\`sha256sums.sig\` is signed with the key in \`package/mango2/mango2-release/files/etc/gl-upgrade.d/mango2.pub\`."
           } > "$notes"
-          gh release create "$TAG" out/* "${flags[@]}" --draft --title "$TAG" --notes-file "$notes"
-          want=$(cd out && ls | sort)
+          gh release create "$TAG" rel/* "${flags[@]}" --draft --title "$TAG" --notes-file "$notes"
+          want=$(cd rel && ls | sort)
           have=$(gh api "repos/$GITHUB_REPOSITORY/releases" --paginate --jq ".[] | select(.tag_name == \"$TAG\" and .draft) | .assets[].name" | sort)
           [ "$want" = "$have" ] || { echo "::error::Release assets differ from the built files" >&2; exit 1; }
           gh release edit "$TAG" --draft=false

@@ -9,7 +9,7 @@ Upstream OpenWrt has no image for this travel router, and GL.iNet's own firmware
 
 ## Want a travel router? mango2wrt-plus
 
-This image is plain OpenWrt on purpose. Everything that makes the Mango 2 a travel router is in **[mango2wrt-plus](https://github.com/AIMutant/mango2wrt-plus)**: apk packages for this image, from a feed of their own, updated with `apk upgrade`. What it adds:
+This image is plain OpenWrt on purpose. Everything that makes the Mango 2 a travel router is in **[mango2wrt-plus](https://github.com/AIMutant/mango2wrt-plus)**, the GL.iNet-style travel-router interface rebuilt from scratch on stock OpenWrt: apk packages for this image, from a feed of their own, updated with `apk upgrade`. What it adds:
 
 | | |
 |---|---|
@@ -20,7 +20,7 @@ This image is plain OpenWrt on purpose. Everything that makes the Mango 2 a trav
 | **DNS with the VPN** | only the VPN's DNS while the tunnel is up, internal domains of the network behind it ([docs](https://github.com/AIMutant/mango2wrt-plus/blob/main/docs/08-slide-switch.md#dns-while-the-tunnel-is-up)) |
 | **Failover** | cable, USB tethering and Wi-Fi uplink checked with pings, traffic moves to one that works ([docs](https://github.com/AIMutant/mango2wrt-plus/blob/main/docs/19-internet.md#fallback-order-and-failover-wired-tethering-wi-fi)) |
 | **Devices, guest Wi-Fi and more** | who is connected, names and blocks; guest Wi-Fi with QR code; schedule, LEDs by state, VPN exceptions, WireGuard server, diagnose ([docs](https://github.com/AIMutant/mango2wrt-plus/blob/main/docs/17-more-functions.md)) |
-| **Setup assistant** | password, Wi-Fi, country and time zone in one step after the flash ([docs](https://github.com/AIMutant/mango2wrt-plus/blob/main/docs/06-tweaks.md#first-things-after-the-flash)) |
+| **My Wi-Fi** | admin password, Wi-Fi name, password, WPA3 and country in one step after the flash, applied with rollback; a random Wi-Fi address ([docs](https://github.com/AIMutant/mango2wrt-plus/blob/main/docs/06-tweaks.md#first-things-after-the-flash)) |
 | **Control Room theme** | dark, light and mono; also on its own on any OpenWrt 25.12 ([docs](https://github.com/AIMutant/mango2wrt-plus/blob/main/docs/16-control-room-theme.md)) |
 | **Capture hotspot** | tcpdump, monitor mode and a capture page for your own network ([docs](https://github.com/AIMutant/mango2wrt-plus/blob/main/docs/14-sniffing.md)) |
 | **Move from GL.iNet's firmware** | export and import of Wi-Fi, WireGuard and LAN settings ([docs](https://github.com/AIMutant/mango2wrt-plus/blob/main/docs/13-config-migration.md)) |

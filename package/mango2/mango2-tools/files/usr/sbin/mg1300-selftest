@@ -41,7 +41,7 @@ fi
 free_kb=$(df -k /overlay 2>/dev/null | awk 'NR==2 {print $4}')
 if [ -n "$free_kb" ] && [ "$free_kb" -ge 4096 ] 2>/dev/null; then ok "free flash: $((free_kb / 1024)) MB"; else warn "free flash is low or unknown (${free_kb:-?} KB)"; fi
 # MemAvailable leaves out the 16 MB that OpenWrt keeps free for the Wi-Fi drivers
-# (vm.min_free_kbytes); with everything of mango2wrt-plus running about 25 MB are left, which is
+# (vm.min_free_kbytes); with everything of TravelWrt running about 25 MB are left, which is
 # fine: below 16 MB it gets tight
 mem_kb=$(awk '/^MemAvailable:/ {print $2}' /proc/meminfo 2>/dev/null)
 if [ -n "$mem_kb" ] && [ "$mem_kb" -ge 16384 ] 2>/dev/null; then ok "free RAM: $((mem_kb / 1024)) MB"; else warn "free RAM is low or unknown (${mem_kb:-?} KB)"; fi
@@ -97,7 +97,7 @@ if grep -q '^gpio_button_hotplug ' /proc/modules 2>/dev/null || grep -qi 'gpio' 
 # 11 online upgrade and upgrade keep list
 if [ -x /usr/sbin/gl-upgrade ]; then ok "online upgrade installed (gl-upgrade, off until switched on)"; else warn "gl-upgrade not installed"; fi
 
-# 12 checks of images built on this one (mango2wrt-plus): one shell snippet per file, using ok,
+# 12 checks of images built on this one (TravelWrt): one shell snippet per file, using ok,
 # warn, fail, info and have
 for f in "${MG1300_SELFTEST_D:-/usr/share/mg1300/selftest.d}"/*.sh; do
 	# shellcheck source=/dev/null

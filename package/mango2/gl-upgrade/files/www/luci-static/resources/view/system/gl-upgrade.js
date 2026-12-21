@@ -65,7 +65,7 @@ return view.extend({
 
 		var localVer = statusData.local_version || 'unknown';
 		var remoteVer = statusData.remote_version || 'unknown';
-		/* the router's local time, not the raw ISO time of GitHub (mango2wrt-plus#230) */
+		/* the router's local time, not the raw ISO time of GitHub (travelwrt#230) */
 		var when = function(iso) { var d = iso ? new Date(iso) : null; return (d && !isNaN(d)) ? d.toLocaleString() : '-'; };
 		var publishedAt = when(statusData.published_at);
 		var updateAvailable = !!statusData.update_available;
@@ -296,7 +296,7 @@ return view.extend({
 			E('p', {}, [ _('Save a backup of the settings before an update. The same page flashes a firmware file you downloaded: compare its SHA256 with sha256sums of the release first, and keep the settings for an update; leave them behind only for a fresh start.') ]),
 			E('a', { 'class': 'btn cbi-button', 'href': L.url('admin/system/flash') }, [ _('Backup / flash firmware') ])
 		]));
-		/* links to the advanced pages, where an image built on this one has them (mango2wrt-plus) */
+		/* links to the advanced pages, where an image built on this one has them (TravelWrt) */
 		const more = E('div');
 		body.appendChild(more);
 		L.require('mg1300.links').then(links => more.replaceWith(links.more([ 'admin/system/package-manager' ]))).catch(() => {});

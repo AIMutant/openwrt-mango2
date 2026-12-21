@@ -6,7 +6,7 @@ body:
     attributes:
       value: |
         This tree stays close to OpenWrt: device support, self-test, online upgrade and nothing else.
-        Travel-router functions belong to [mango2wrt-plus](https://github.com/AIMutant/mango2wrt-plus/issues).
+        Travel-router functions belong to [TravelWrt](https://github.com/AIMutant/travelwrt/issues).
   - type: textarea
     id: problem
     attributes:

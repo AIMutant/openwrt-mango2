@@ -11,7 +11,7 @@ Upstream OpenWrt has no image for this travel router, and GL.iNet's own firmware
 
 This image is plain OpenWrt on purpose. Everything that makes the Mango 2 a travel router is in **[TravelWrt](https://github.com/AIMutant/travelwrt)**, the GL.iNet-style travel-router interface rebuilt from scratch on stock OpenWrt: apk packages for this image, from a feed of their own, updated with `apk upgrade`. What it adds:
 
-| | |
+| Feature | What it does |
 |---|---|
 | **Start page and easy view** | big tiles for internet, VPN, Wi-Fi with QR code, devices and updates; a short menu *Travel* with every page, the full LuCI menu one click away ([pages](https://github.com/AIMutant/travelwrt/blob/main/docs/16-control-room-theme.md#start-page)) |
 | **Wi-Fi uplink** | hotel, train and phone hotspot with Travelmate: scan, tap, password; saved networks in order, login pages, MAC address per network ([docs](https://github.com/AIMutant/travelwrt/blob/main/docs/19-internet.md#travelmate-hotel-and-airport-wi-fi)) |

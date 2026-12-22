@@ -22,6 +22,23 @@
 		bootargs = "console=ttyS0,115200";
 	};
 
+	/* The kernel's last messages after a crash (ramoops, issue #9): in RAM, which a warm
+	 * restart keeps; read in /sys/fs/pstore. Not at the end of the RAM: the bootloader
+	 * moves itself there and would overwrite it. */
+	reserved-memory {
+		#address-cells = <1>;
+		#size-cells = <1>;
+		ranges;
+
+		ramoops@6000000 {
+			compatible = "ramoops";
+			reg = <0x6000000 0x10000>;
+			record-size = <0x4000>;
+			console-size = <0x8000>;
+			ecc-size = <16>;
+		};
+	};
+
 	keys {
 		compatible = "gpio-keys";
 

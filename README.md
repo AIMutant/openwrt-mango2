@@ -43,6 +43,7 @@ Everything is in the commits on top of the OpenWrt tag; `git log v25.12.7..` lis
 | base-files, wifi-scripts: board.json in tmpfs | backport: `board.json` no longer rewritten on the flash at every boot | – |
 | mt76: configurable TX power ceiling | module parameter `max_txpower`, for the 25 dBm of GL's firmware | off |
 | mt76: restore VHT MPDUs and HT A-MSDU | the frame sizes GL's firmware advertises on the same chip | on |
+| ramips: crash log in RAM | 64 KB of RAM keep the kernel's last messages over a warm restart (`kmod-ramoops`), see [Crash log](#crash-log) | on |
 | mango2: packages | `mg1300-selftest`, `mg1300-hwtest`, `mg1300-usb-power` (`mango2-tools`); online upgrade `gl-upgrade` with the page **System ➔ Updates**; `mango2-feed`, see below | upgrade off |
 | mango2: build, tests, CI | `mango2/build.sh`, `mango2/travelwrt.sh` (the TravelWrt image), GitHub Actions; OpenWrt's own workflows removed | – |
 
@@ -70,6 +71,15 @@ The steps are the same as for TravelWrt, whose documentation covers them in deta
 After flashing, open `http://192.168.1.1`, set a password, and run `mg1300-selftest` on the router.
 
 Moving from plain openwrt-mango2 to TravelWrt: the installer above, settings stay, or the TravelWrt image. Back from TravelWrt to plain openwrt-mango2: flash **without** *Keep Settings*, its settings do not fit plain OpenWrt.
+
+## Crash log
+
+After a kernel crash the router restarts by itself. The kernel's last messages are then in `/sys/fs/pstore`:
+
+- `dmesg-ramoops-*`: the messages of the crash
+- `console-ramoops-0`: the kernel's messages of the last run, also after a normal restart
+
+They are in RAM: a warm restart (crash, watchdog, `reboot`) keeps them, unplugging the power does not. `mg1300-selftest` reports logs of an earlier crash; delete them when read (`rm /sys/fs/pstore/dmesg-ramoops-*`). They can contain MAC addresses and network names: remove those before posting a log in public.
 
 ## Status
 

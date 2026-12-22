@@ -82,10 +82,13 @@ mkdir -p "$W/files/etc"
 echo "$MANGO2_VERSION" > "$W/files/etc/mg1300_version"
 
 # what this tree's image has besides the device's defaults (the ImageBuilder only knows those), the
-# packages TravelWrt lists ('-name' leaves one out), and mango2-plus in place of mango2-release: it
-# brings TravelWrt's settings and its own online upgrade
+# packages TravelWrt lists ('-name' leaves one out), and TravelWrt's package for the Mango 2 in place
+# of mango2-release: it brings TravelWrt's settings and its own online upgrade. It is
+# travelwrt-mango2, called mango2-plus up to v25.12.7-mg1300.2
+META=travelwrt-mango2
+[ -d "$T/packages/$META" ] || META=mango2-plus
 strip() { sed -e 's/[[:space:]]*#.*//' -e '/^[[:space:]]*$/d' "$1" | tr '\n' ' '; }
-LIST="luci curl ca-bundle wpad-mbedtls -wpad-basic-mbedtls mango2-tools mango2-feed gl-upgrade luci-app-gl-upgrade $(strip "$T/configs/packages.txt") mango2-plus -mango2-release"
+LIST="luci curl ca-bundle wpad-mbedtls -wpad-basic-mbedtls mango2-tools mango2-feed gl-upgrade luci-app-gl-upgrade $(strip "$T/configs/packages.txt") $META -mango2-release"
 # kernel modules TravelWrt wants installable on the router (LTE modems): built with this kernel
 for m in $(strip "$T/configs/modules.txt"); do
 	ls "$I/packages/$m"-[0-9]*.apk >/dev/null 2>&1 || { echo "kernel module $m is not in this build" >&2; exit 1; }
@@ -95,7 +98,7 @@ rm -rf "$OUT"; mkdir -p "$OUT"
 make -C "$I" image PROFILE="$PROFILE" FILES="$W/files" BIN_DIR="$W/bin" PACKAGES="$LIST"
 
 M=$(ls "$W"/bin/*"$PROFILE"*.manifest)
-grep -q "^mango2-plus - $PV-" "$M" || { echo "the image has not mango2-plus $PV: $(grep '^mango2-plus ' "$M")" >&2; exit 1; }
+grep -q "^$META - $PV-" "$M" || { echo "the image has not $META $PV: $(grep "^$META " "$M")" >&2; exit 1; }
 ! grep -q '^mango2-release ' "$M" || { echo "mango2-release is in the image" >&2; exit 1; }
 cp "$W"/bin/*"$PROFILE"*squashfs-sysupgrade.bin "$OUT/mango2-travelwrt.bin"
 cp "$M" "$OUT/mango2-travelwrt.manifest"

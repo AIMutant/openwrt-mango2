@@ -226,7 +226,7 @@ jobs:
             echo "| File | What it is |"
             echo "|---|---|"
             echo "| \`mango2-openwrt.bin\` | plain OpenWrt with the device support and nothing else |"
-            echo "| \`mango2-travelwrt.bin\` | the same with [TravelWrt](https://github.com/AIMutant/travelwrt) $(sed -n 's/^mango2-plus - //p' out/mango2-travelwrt.manifest 2>/dev/null): the travel-router interface, ready to use |"
+            echo "| \`mango2-travelwrt.bin\` | the same with [TravelWrt](https://github.com/AIMutant/travelwrt) $(sed -n 's/^travelwrt-mango2 - //p; s/^mango2-plus - //p' out/mango2-travelwrt.manifest 2>/dev/null): the travel-router interface, ready to use |"
             echo
             echo "Check the file before you flash it:"
             echo

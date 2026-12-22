@@ -24,7 +24,9 @@
 
 	/* The kernel's last messages after a crash (ramoops, issue #9): in RAM, which a warm
 	 * restart keeps; read in /sys/fs/pstore. Not at the end of the RAM: the bootloader
-	 * moves itself there and would overwrite it. */
+	 * moves itself there and would overwrite it. Room for two crashes: every oops panics
+	 * (CONFIG_PANIC_ON_OOPS), and max-reason 1 records only the panic, whose log has the
+	 * oops in it, instead of both. */
 	reserved-memory {
 		#address-cells = <1>;
 		#size-cells = <1>;
@@ -36,6 +38,7 @@
 			record-size = <0x4000>;
 			console-size = <0x8000>;
 			ecc-size = <16>;
+			max-reason = <1>;
 		};
 	};
 

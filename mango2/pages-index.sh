@@ -25,7 +25,7 @@ H
 	for f in "$d"/v*/packages.adb; do
 		[ -f "$f" ] || continue
 		t=${f%/packages.adb}; echo "${t##*/}"
-	done | sort -rV | while read -r t; do
+	done | sed "s/-rc/~rc/" | sort -rV | sed "s/~rc/-rc/" | while read -r t; do
 		printf '<li><a href="%s/packages.adb"><code>%s</code></a></li>\n' "$t" "$t"
 	done
 	cat <<'H'

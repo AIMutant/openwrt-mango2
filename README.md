@@ -11,21 +11,15 @@ Upstream OpenWrt has no image for this travel router, and GL.iNet's own firmware
 
 This image is plain OpenWrt on purpose. Everything that makes the Mango 2 a travel router is in **[TravelWrt](https://github.com/AIMutant/travelwrt)**, the GL.iNet-style travel-router interface rebuilt from scratch on stock OpenWrt: apk packages for this image, from a feed of their own, updated with `apk upgrade`. What it adds:
 
-| Feature | What it does |
+| Function | What you get |
 |---|---|
-| **Start page and easy view** | big tiles for internet, VPN, Wi-Fi with QR code, devices and updates; a short menu *Travel* with every page, the full LuCI menu one click away ([pages](https://github.com/AIMutant/travelwrt/blob/main/docs/16-control-room-theme.md#start-page)) |
-| **Wi-Fi uplink** | hotel, train and phone hotspot with Travelmate: scan, tap, password; saved networks in order, login pages, MAC address per network ([docs](https://github.com/AIMutant/travelwrt/blob/main/docs/19-internet.md#travelmate-hotel-and-airport-wi-fi)) |
-| **VPN on the slide switch** | paste the WireGuard configuration, the switch turns the tunnel on and off, the LEDs show its state ([docs](https://github.com/AIMutant/travelwrt/blob/main/docs/08-slide-switch.md)) |
-| **Kill switch and hotel login** | devices reach the internet only through the tunnel; a hotel login opens it for 5 minutes ([docs](https://github.com/AIMutant/travelwrt/blob/main/docs/08-slide-switch.md#kill-switch-and-hotel-login)) |
-| **DNS with the VPN** | only the VPN's DNS while the tunnel is up, internal domains of the network behind it ([docs](https://github.com/AIMutant/travelwrt/blob/main/docs/08-slide-switch.md#dns-while-the-tunnel-is-up)) |
-| **Failover** | cable, USB tethering and Wi-Fi uplink checked with pings, traffic moves to one that works ([docs](https://github.com/AIMutant/travelwrt/blob/main/docs/19-internet.md#fallback-order-and-failover-wired-tethering-wi-fi)) |
-| **Devices, guest Wi-Fi and more** | who is connected, names and blocks; guest Wi-Fi with QR code; schedule, LEDs by state, VPN exceptions, WireGuard server, diagnose ([docs](https://github.com/AIMutant/travelwrt/blob/main/docs/17-more-functions.md)) |
-| **My Wi-Fi** | admin password, Wi-Fi name, password, WPA3 and country in one step after the flash, applied with rollback; a random Wi-Fi address ([docs](https://github.com/AIMutant/travelwrt/blob/main/docs/06-tweaks.md#first-things-after-the-flash)) |
-| **Control Room theme** | dark, light and mono; also on its own on any OpenWrt 25.12 ([docs](https://github.com/AIMutant/travelwrt/blob/main/docs/16-control-room-theme.md)) |
-| **Capture hotspot** | tcpdump, monitor mode and a capture page for your own network ([docs](https://github.com/AIMutant/travelwrt/blob/main/docs/14-sniffing.md)) |
-| **Move from GL.iNet's firmware** | export and import of Wi-Fi, WireGuard and LAN settings ([docs](https://github.com/AIMutant/travelwrt/blob/main/docs/13-config-migration.md)) |
+| **Start page and easy view** | big tiles for internet, VPN, Wi-Fi with QR code and devices; one menu *TravelWrt* with every page, the full LuCI one click away |
+| **Wi-Fi uplink** | hotel, train and phone hotspot with Travelmate: scan, tap, password; login pages detected |
+| **VPN on the slide switch** | paste a WireGuard configuration; the switch turns it on and off, a kill switch keeps devices off the internet without it |
+| **Failover** | cable, USB tethering and Wi-Fi uplink, checked with pings |
+| **And more** | devices, guest Wi-Fi, schedule, VPN exceptions, WireGuard server, diagnose, capture, the *Control Room* theme |
 
-All of it, with defaults and how to undo each change: [Tweaks](https://github.com/AIMutant/travelwrt/blob/main/docs/06-tweaks.md) and [Changes to OpenWrt](https://github.com/AIMutant/travelwrt/blob/main/docs/00-changes-from-openwrt.md). Most of it is off until you switch it on.
+All of it, with defaults and how to undo each change: [First steps](https://github.com/AIMutant/travelwrt/blob/main/docs/06-tweaks.md) and [Changes to OpenWrt](https://github.com/AIMutant/travelwrt/blob/main/docs/00-changes-from-openwrt.md). Most of it is off until you switch it on.
 
 Its installer asks which packages you want and adds them, no other flash needed; settings stay:
 
@@ -67,8 +61,7 @@ Every [release](../../releases) has four files, nothing more:
 
 Both are sysupgrade images, flashed the same way. The online upgrade (**System ➔ Updates**) takes the one of the kind already installed. The ImageBuilder, the SDK, the initramfs kernel and the manifests of a release build are in the artifact of its [Build run](../../actions/workflows/build.yml) (kept 90 days), or built with `MANGO2_FULL=1` (see [Build](#build)).
 
-> [!IMPORTANT]
-> **Breaking change since `v25.12.7-mango2.1-rc1`:** the images have short names (`mango2-openwrt.bin`, `mango2-travelwrt.bin` in place of `openwrt-ramips-mt7621-glinet_gl-mg1300-squashfs-sysupgrade.bin`), and releases no longer carry the ImageBuilder and the SDK. The online upgrade of rc1 still looks for the old name: flash the next release once by hand; from then on it finds the new name.
+Coming from `v25.12.7-mango2.1-rc1`: its online upgrade looks for the old, long image name; flash the next release once by hand, from then on the online upgrade finds `mango2-*.bin`.
 
 ## Install
 
@@ -77,6 +70,10 @@ The steps are the same as for TravelWrt, whose documentation covers them in deta
 After flashing, open `http://192.168.1.1`, set a password, and run `mg1300-selftest` on the router.
 
 Moving from plain openwrt-mango2 to TravelWrt: the installer above, settings stay, or the TravelWrt image. Back from TravelWrt to plain openwrt-mango2: flash **without** *Keep Settings*, its settings do not fit plain OpenWrt.
+
+## Status
+
+**Release: v25.12.7-mango2.1** on OpenWrt 25.12.7. Verified on a real GL-MG1300: boot, both radios with the factory calibration, LEDs, slide switch and reset button, USB, Wi-Fi throughput, online upgrade with settings kept. The full list is in the [changelog of TravelWrt](https://github.com/AIMutant/travelwrt/blob/main/CHANGELOG.md#verified-on-hardware). Security problems: [SECURITY.md](SECURITY.md).
 
 ## Packages and kernel modules
 

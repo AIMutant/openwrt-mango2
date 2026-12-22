@@ -36,4 +36,14 @@ echo "$out" | grep -q '^WARN  extra warning' && ok "selftest.d: warnings count" 
 # free RAM: OpenWrt keeps 16 MB back for the Wi-Fi drivers, a full TravelWrt leaves about 25 MB
 grep -q '"$mem_kb" -ge 16384' "$S" && ok "free RAM warns below 16 MB available" || fail "free RAM warns below 16 MB available"
 
+# crash log: ready, with a log of an earlier crash, and missing
+mkdir "$T/pstore"; echo ramoops > "$T/backend"; echo "(null)" > "$T/nobackend"; echo "pstore $T/pstore pstore rw 0 0" > "$T/mounts"
+crash() { MG1300_PSTORE=$T/pstore MG1300_PSTORE_BACKEND=$1 MG1300_MOUNTS=$T/mounts MG1300_SYSINFO=$T/board sh "$S" --offline 2>&1; }
+out=$(crash "$T/backend")
+echo "$out" | grep -q '^ok    crash log ready' && ! echo "$out" | grep -q 'crashed before' && ok "crash log: ready, no crash" || fail "crash log: ready, no crash"
+touch "$T/pstore/dmesg-ramoops-0"
+crash "$T/backend" | grep -q '^info  the kernel crashed before: 1 log' && ok "crash log: earlier crash shown" || fail "crash log: earlier crash shown"
+crash "$T/none" | grep -q '^WARN  no crash log' && ok "crash log: missing is a warning" || fail "crash log: missing is a warning"
+crash "$T/nobackend" | grep -q '^WARN  no crash log' && ok "crash log: ramoops without memory is a warning" || fail "crash log: ramoops without memory is a warning"
+
 exit $FAIL

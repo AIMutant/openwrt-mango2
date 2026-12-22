@@ -97,6 +97,18 @@ if grep -q '^gpio_button_hotplug ' /proc/modules 2>/dev/null || grep -qi 'gpio' 
 # 11 online upgrade and upgrade keep list
 if [ -x /usr/sbin/gl-upgrade ]; then ok "online upgrade installed (gl-upgrade, off until switched on)"; else warn "gl-upgrade not installed"; fi
 
+# crash log (ramoops): the kernel's last messages survive a warm restart in /sys/fs/pstore. Left
+# there until deleted, so an old crash is shown as information, not as a warning. pstore names its
+# backend only when ramoops got its memory; the module alone is loaded without it too
+PSTORE=${MG1300_PSTORE:-/sys/fs/pstore}
+if [ "$(cat "${MG1300_PSTORE_BACKEND:-/sys/module/pstore/parameters/backend}" 2>/dev/null)" = ramoops ] && grep -q " $PSTORE pstore " "${MG1300_MOUNTS:-/proc/mounts}" 2>/dev/null; then
+	ok "crash log ready (ramoops)"
+	n=$(ls "$PSTORE"/dmesg-ramoops-* 2>/dev/null | wc -l)
+	[ "$n" -eq 0 ] || info "the kernel crashed before: $n log(s) in $PSTORE (delete them when read)"
+else
+	warn "no crash log after a kernel crash (ramoops has no memory or is not loaded, or $PSTORE is not mounted)"
+fi
+
 # 12 checks of images built on this one (TravelWrt): one shell snippet per file, using ok,
 # warn, fail, info and have
 for f in "${MG1300_SELFTEST_D:-/usr/share/mg1300/selftest.d}"/*.sh; do

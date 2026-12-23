@@ -68,7 +68,7 @@ Coming from `v25.12.7-mango2.1-rc1`: its online upgrade looks for the old, long 
 
 The steps are the same as for TravelWrt, whose documentation covers them in detail: [back up](https://github.com/AIMutant/travelwrt/blob/main/docs/01-backup.md), [download and check this image](https://github.com/AIMutant/travelwrt/blob/main/docs/02-download.md#modular-openwrt-mango2), [flash from GL's firmware or U-Boot](https://github.com/AIMutant/travelwrt/blob/main/docs/03-flash.md), then optionally [the installer of TravelWrt](https://github.com/AIMutant/travelwrt/blob/main/docs/03-flash.md#way-a-the-installer). Take `mango2-openwrt.bin` or `mango2-travelwrt.bin` with `sha256sums` and `sha256sums.sig` from the [releases of this repository](../../releases).
 
-After flashing, open `http://192.168.1.1`, set a password, and run `mg1300-selftest` on the router. It checks among other things that the router hands out IP addresses on the LAN.
+After flashing, open `http://192.168.1.1`, set a password, and run `mg1300-selftest` on the router. From the release after v25.12.7-mango2.2 on it also checks that the router hands out IP addresses on the LAN.
 
 Moving from plain openwrt-mango2 to TravelWrt: the installer above, settings stay, or the TravelWrt image. Back from TravelWrt to plain openwrt-mango2: flash **without** *Keep Settings*, its settings do not fit plain OpenWrt.
 
@@ -83,7 +83,7 @@ They are in RAM: a warm restart (crash, watchdog, `reboot`) keeps them, unpluggi
 
 ## Status
 
-**Release: v25.12.7-mango2.1** on OpenWrt 25.12.7. Verified on a real GL-MG1300: boot, both radios with the factory calibration, LEDs, slide switch and reset button, USB, Wi-Fi throughput, online upgrade with settings kept. The full list is in the [changelog of TravelWrt](https://github.com/AIMutant/travelwrt/blob/main/CHANGELOG.md#verified-on-hardware). Security problems: [SECURITY.md](SECURITY.md).
+**Release: v25.12.7-mango2.2** on OpenWrt 25.12.7. Verified on a real GL-MG1300: boot, both radios with the factory calibration, LEDs, slide switch and reset button, USB, Wi-Fi throughput, online upgrade with settings kept. The full list is in the [changelog of TravelWrt](https://github.com/AIMutant/travelwrt/blob/main/CHANGELOG.md#verified-on-hardware). Security problems: [SECURITY.md](SECURITY.md).
 
 ## Packages and kernel modules
 

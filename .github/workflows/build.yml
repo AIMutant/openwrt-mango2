@@ -63,6 +63,12 @@ jobs:
             echo "::error::A release for $TAG already exists" >&2; exit 1
           fi
 
+      - name: Check the changelog
+        if: inputs.release_tag != ''
+        env:
+          TAG: ${{ inputs.release_tag }}
+        run: sh mango2/release-notes.sh --check "$TAG"
+
       - name: Free disk space
         run: |
           sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc \
@@ -220,24 +226,19 @@ jobs:
           flags=(--target "$GITHUB_SHA")
           [[ "$TAG" == *-rc* ]] && flags+=(--prerelease)
           notes=$(mktemp)
-          {
-            echo "OpenWrt for the GL.iNet GL-MG1300 (Mango 2); see the README."
-            echo
-            echo "| File | What it is |"
-            echo "|---|---|"
-            echo "| \`mango2-openwrt.bin\` | plain OpenWrt with the device support and nothing else |"
-            echo "| \`mango2-travelwrt.bin\` | the same with [TravelWrt](https://github.com/AIMutant/travelwrt) $(sed -n 's/^travelwrt-mango2 - //p; s/^mango2-plus - //p' out/mango2-travelwrt.manifest 2>/dev/null): the travel-router interface, ready to use |"
-            echo
-            echo "Check the file before you flash it:"
-            echo
-            echo '```'
-            echo "sha256sum -c sha256sums --ignore-missing"
-            echo '```'
-            echo
-            echo "\`sha256sums.sig\` is signed with the key in \`package/mango2/mango2-release/files/etc/gl-upgrade.d/mango2.pub\`."
-          } > "$notes"
+          END=$GITHUB_SHA sh mango2/release-notes.sh "$TAG" "$(sed -n 's/^travelwrt-mango2 - //p; s/^mango2-plus - //p' out/mango2-travelwrt.manifest 2>/dev/null)" > "$notes"
           gh release create "$TAG" rel/* "${flags[@]}" --draft --title "$TAG" --notes-file "$notes"
           want=$(cd rel && ls | sort)
           have=$(gh api "repos/$GITHUB_REPOSITORY/releases" --paginate --jq ".[] | select(.tag_name == \"$TAG\" and .draft) | .assets[].name" | sort)
           [ "$want" = "$have" ] || { echo "::error::Release assets differ from the built files" >&2; exit 1; }
           gh release edit "$TAG" --draft=false
+
+      # after a final release: the candidates of everything older than the release before go
+      - name: Remove old release candidates
+        # the release is out by now: a failed cleanup must not turn it red (by hand: mango2/prune-rcs.sh TAG --delete)
+        continue-on-error: true
+        if: inputs.release_tag != '' && !contains(inputs.release_tag, '-rc')
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ inputs.release_tag }}
+        run: sh mango2/prune-rcs.sh "$TAG" --delete

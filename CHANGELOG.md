@@ -2,12 +2,20 @@
 
 What changed in each release of openwrt-mango2, newest first. The changes of TravelWrt, which `mango2-travelwrt.bin` contains, are in [its changelog](https://github.com/AIMutant/travelwrt/blob/main/CHANGELOG.md). Release candidates (`-rcN`) are test builds for the release named before the suffix.
 
-## Unreleased
+## v25.12.7-mango2.3
 
 ### New
 
 - `mg1300-selftest` checks that the router hands out IP addresses on the LAN.
 - The notes of a release list its changes, breaking changes and pull requests; old release candidates are removed after a release.
+
+### Changed
+
+- `mango2-travelwrt.bin` carries TravelWrt `v25.12.7-mg1300.5`: the page *Tunnels*, and `TravelWrt` as the password of the first Wi-Fi after a flash ([its changelog](https://github.com/AIMutant/travelwrt/blob/main/CHANGELOG.md#v25127-mg13005)).
+
+### Breaking changes
+
+- `mango2-travelwrt.bin`: the first Wi-Fi after a fresh flash (`Mango2-XXXX`) has the password `TravelWrt` instead of `mango2setup`. TravelWrt's other breaking changes are in its changelog.
 
 ## v25.12.7-mango2.2
 

@@ -65,6 +65,20 @@ fi
 # 6 wired network
 if [ "$(cat /sys/class/net/br-lan/operstate 2>/dev/null)" = "up" ]; then ok "br-lan is up"; else warn "br-lan is not up"; fi
 
+# DHCP: without it the router looks fine and no client gets an address ("IP configuration
+# failure" on the phone). dnsmasq needs the range of the LAN in its running configuration and
+# must listen on port 67. It asks the LAN for another DHCP server first, so right after a boot
+# or a change of the network this takes a few seconds
+if [ "$(uci -q get dhcp.lan.ignore)" = 1 ]; then
+	info "DHCP server on the LAN is switched off"
+elif [ "$(uci -q get dhcp.odhcpd.maindhcp)" = 1 ]; then
+	info "DHCP is served by odhcpd, not checked"
+elif grep -q '^dhcp-range=set:lan,' "${MG1300_DNSMASQ_CONF:-/var/etc}"/dnsmasq.conf.* 2>/dev/null && netstat -lnu 2>/dev/null | grep -q ':67 '; then
+	ok "DHCP server hands out addresses on the LAN"
+else
+	fail "no DHCP on the LAN, clients get no address: /etc/init.d/dnsmasq restart"
+fi
+
 # 7 uplink
 if [ "$OFFLINE" -eq 1 ]; then
 	info "uplink checks skipped (--offline)"

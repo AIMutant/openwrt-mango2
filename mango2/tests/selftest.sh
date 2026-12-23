@@ -48,7 +48,7 @@ crash "$T/nobackend" | grep -q '^WARN  no crash log' && ok "crash log: ramoops w
 
 # DHCP: a configuration with the LAN's range and a server on port 67, stubs for uci and netstat
 mkdir "$T/conf" "$T/dhcp"
-printf '#!/bin/sh\ncase $3 in dhcp.lan.ignore) echo "$LAN_IGNORE";; dhcp.odhcpd.maindhcp) echo "$MAINDHCP";; esac\n' > "$T/dhcp/uci"
+printf '#!/bin/sh\ncase $3 in dhcp.lan.ignore) echo "$LAN_IGNORE";; dhcp.lan.networkid) echo "$NETID";; dhcp.odhcpd.maindhcp) echo "$MAINDHCP";; esac\n' > "$T/dhcp/uci"
 printf '#!/bin/sh\n[ -z "$NOPORT" ] && echo "udp 0 0 0.0.0.0:67 0.0.0.0:*"\n' > "$T/dhcp/netstat"
 chmod +x "$T/dhcp/uci" "$T/dhcp/netstat"
 echo 'dhcp-range=set:lan,192.0.2.100,192.0.2.249,255.255.255.0,12h' > "$T/conf/dnsmasq.conf.cfg01"
@@ -56,7 +56,13 @@ dhcp() { env PATH="$T/dhcp:$PATH" MG1300_DNSMASQ_CONF="$T/conf" MG1300_SYSINFO="
 dhcp | grep -q '^ok    DHCP server' && ok "DHCP: range and port" || fail "DHCP: range and port"
 dhcp NOPORT=1 | grep -q '^FAIL  no DHCP' && ok "DHCP: nobody on port 67 fails" || fail "DHCP: nobody on port 67 fails"
 dhcp LAN_IGNORE=1 | grep -q '^info  DHCP server on the LAN is switched off' && ok "DHCP: switched off is no failure" || fail "DHCP: switched off is no failure"
-dhcp MAINDHCP=1 | grep -q '^info  DHCP is served by odhcpd' && ok "DHCP: odhcpd is no failure" || fail "DHCP: odhcpd is no failure"
+dhcp LAN_IGNORE=true | grep -q '^info  DHCP server on the LAN is switched off' && ok "DHCP: ignore=true is off too" || fail "DHCP: ignore=true is off too"
+dhcp MAINDHCP=1 | grep -q '^ok    DHCP server' && ok "DHCP: odhcpd on port 67" || fail "DHCP: odhcpd on port 67"
+dhcp MAINDHCP=1 NOPORT=1 | grep -q '^FAIL  no DHCP' && ok "DHCP: odhcpd without port 67 fails" || fail "DHCP: odhcpd without port 67 fails"
+echo 'dhcp-range=tag:x,set:home,192.0.2.100,192.0.2.249,255.255.255.0,12h' > "$T/conf/dnsmasq.conf.cfg01"
+dhcp NETID=home | grep -q '^ok    DHCP server' && ok "DHCP: tag and networkid" || fail "DHCP: tag and networkid"
+echo 'dhcp-range=set:lan,::,constructor:br-lan,ra-only' > "$T/conf/dnsmasq.conf.cfg01"
+dhcp | grep -q '^FAIL  no DHCP' && ok "DHCP: an IPv6 range alone fails" || fail "DHCP: an IPv6 range alone fails"
 echo 'dhcp-range=set:guest,192.0.2.100,192.0.2.199,255.255.255.0,2h' > "$T/conf/dnsmasq.conf.cfg01"
 dhcp | grep -q '^FAIL  no DHCP' && ok "DHCP: no range for the LAN fails" || fail "DHCP: no range for the LAN fails"
 

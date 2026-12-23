@@ -11,16 +11,16 @@ check=0; [ "${1:-}" != --check ] || { check=1; shift; }
 [ $# -ge 1 ] || { echo "usage: $0 [--check] TAG [TRAVELWRT_VERSION]" >&2; exit 2; }
 TAG=$1; VER=${2:-}
 FINAL=1; case $TAG in *-rc[0-9]*) FINAL=0 ;; esac
-L=$(mktemp); trap 'rm -f "$L"' EXIT
+L=$(mktemp); C=$(mktemp); P=$(mktemp); trap 'rm -f "$L" "$C" "$P"' EXIT
 awk -v h="## $TAG" '$0 == h {f = 1; next} /^## / {f = 0} f' "$ROOT/CHANGELOG.md" > "$L"
-if [ "$FINAL" = 1 ] && ! grep -q '^### Breaking changes' "$L"; then
+if [ "$FINAL" = 1 ] && ! awk '/^### / {f = ($0 == "### Breaking changes"); next} f && NF {found = 1} END {exit !found}' "$L"; then
 	echo "CHANGELOG.md has no \"## $TAG\" with \"### Breaking changes\" (write \"- None known.\" if there are none)" >&2
 	exit 1
 fi
 [ "$check" = 0 ] || exit 0
 REPO=${GITHUB_REPOSITORY:?set GITHUB_REPOSITORY to owner/name}
 URL=https://github.com/$REPO
-full() { sed "s|](\([A-Za-z][A-Za-z0-9_./-]*\.md\)|]($URL/blob/$TAG/\1|g; s|](\(package\|mango2\)/|]($URL/blob/$TAG/\1/|g; s|](#|]($URL/blob/$TAG/README.md#|g"; }
+full() { sed "s#](\([A-Za-z][A-Za-z0-9_./-]*\.md\)#]($URL/blob/$TAG/\1#g; s#](\(package\|mango2\)/#]($URL/blob/$TAG/\1/#g; s@](\#@]($URL/blob/$TAG/README.md\#@g"; }
 
 echo "OpenWrt for the GL.iNet GL-MG1300 (Mango 2); see the [README]($URL#readme)."
 echo
@@ -44,17 +44,23 @@ if [ "$FINAL" = 1 ]; then
 	echo "## Changes in this release"
 	awk '/^### / {seen = 1; f = ($0 != "### Breaking changes"); if (f) {sub(/^### /, ""); print "**" $0 "**"}; next} f || !seen' "$L" | full
 	echo
-	# the pull requests in the commits that were built, since the final release before. END: the
-	# built commit (GITHUB_SHA) for a new release, else the tag
-	prev=$(gh release list -R "$REPO" --limit 1000 --json tagName,publishedAt,isPrerelease,isDraft | jq -r --arg tag "$TAG" '
-		([.[] | select(.tagName == $tag and (.isDraft | not)) | .publishedAt][0] // "9999") as $now
-		| [.[] | select(.tagName != $tag and (.isPrerelease | not) and (.isDraft | not) and .publishedAt < $now)] | max_by(.publishedAt) | .tagName // empty')
+	# the pull requests whose merge (or squash, or rebase) commit was built since the final release
+	# before: the highest version below this one. END: the built commit (GITHUB_SHA), else the tag
+	gh release list -R "$REPO" --limit 1000 --exclude-drafts --exclude-pre-releases --json tagName --jq '.[].tagName' > "$C"
+	prev=$(awk -v tag="$TAG" '
+		function key(t, a) { sub(/^v/, "", t); split(t, a, /[-.]/); return sprintf("k%05d%05d%05d%05d", a[1], a[2], a[3], a[5]) }
+		BEGIN { new = key(tag) }
+		/^v[0-9]+\.[0-9]+\.[0-9]+-[a-z0-9]+\.[0-9]+$/ && $0 != tag { k = key($0); if (k <= new && k > best) { best = k; t = $0 } }
+		END { print t }' "$C")
 	if [ -n "$prev" ]; then
+		# each call on its own: a failed one stops the release instead of shortening the list
+		gh api "repos/$REPO/compare/$prev...${END:-$TAG}?per_page=100" --paginate --jq '.commits[].sha' > "$C"
+		gh pr list -R "$REPO" --state merged --limit 1000 --json number,title,mergeCommit \
+			--jq '.[] | [.mergeCommit.oid, .number, .title] | @tsv' > "$P"
 		echo "## Pull requests since $prev"
 		echo
-		gh api "repos/$REPO/compare/$prev...${END:-$TAG}?per_page=100" --paginate \
-			--jq '.commits[].commit.message | select(test("^Merge pull request #[0-9]+ from '"${REPO%/*}"'/")) | split("\n") | [(.[0] | capture("#(?<n>[0-9]+)").n), ([.[1:][] | select(. != "")][0] // .[0])] | @tsv' |
-			sort -n | while IFS="$(printf '\t')" read -r num title; do
+		awk -F '\t' 'NR == FNR {built[$1] = 1; next} $1 in built {print $2 "\t" $3}' "$C" "$P" | sort -n |
+			while IFS="$(printf '\t')" read -r num title; do
 				echo "- [#$num]($URL/pull/$num): $title"
 			done
 		echo

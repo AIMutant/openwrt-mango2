@@ -17,10 +17,12 @@ cat > "$T/bin/gh" <<'GH'
 case "$1 $2" in
 	"release list")
 		case "$*" in
-			*publishedAt*) echo '[{"tagName":"v1.0.0-mango2.1","publishedAt":"2026-01-01","isPrerelease":false,"isDraft":false},{"tagName":"v1.0.0-mango2.2-rc1","publishedAt":"2026-01-05","isPrerelease":true,"isDraft":false}]' ;;
-			*) printf '%s\n' v1.0.0-mango2.2 v1.0.0-mango2.1 v1.0.0-mango2.1-rc1 v0.9.0-mango2.1-rc1 ;;
+			*--exclude-pre-releases*) printf '%s\n' v1.0.0-mango2.1 v0.9.0-mango2.9 ;;
+			*--exclude-drafts*) printf '%s\n' v1.0.0-mango2.2 v1.0.0-mango2.1 v1.0.0-mango2.1-rc1 v0.9.0-mango2.1-rc1 ;;
+			*) echo "drafts not excluded" >&2; exit 1 ;;
 		esac ;;
-	"api "*) printf '9\tafter\n'; echo "$2" > "$ASKED" ;;
+	"api "*) [ -z "${API_FAILS:-}" ] || exit 1; printf 'aaa\nbbb\n'; echo "$2" > "$ASKED" ;;
+	"pr list") printf 'aaa\t9\tafter\nzzz\t3\tbefore\n' ;;
 	"release delete") echo "$3" >> "$DELETED" ;;
 esac
 GH
@@ -41,4 +43,11 @@ run release-notes v1.0.0-mango2.3 >/dev/null 2>&1 && fail "final without changel
 run release-notes v1.0.0-mango2.3-rc1 >/dev/null 2>&1 && ok "a candidate needs none" || fail "a candidate needs none"
 : > "$T/deleted"; run prune-rcs v1.0.0-mango2.2 --delete >/dev/null
 [ "$(cat "$T/deleted")" = v0.9.0-mango2.1-rc1 ] && ok "only candidates older than the release before are removed" || fail "removed: $(cat "$T/deleted")"
+N=$(API_FAILS=1 run release-notes v1.0.0-mango2.2 2>/dev/null) && fail "a failed GitHub call stops the release" || ok "a failed GitHub call stops the release"
+printf '## v1.0.0-mango2.4\n\n### New\n\n- [k](package/x.pub) [m](mango2/y.pem)\n\n### Breaking changes\n\n- None known.\n' > "$T/repo/CHANGELOG.md"
+N=$(run release-notes v1.0.0-mango2.4)
+has "$N" "blob/v1.0.0-mango2.4/package/x.pub" "links into package/"
+has "$N" "blob/v1.0.0-mango2.4/mango2/y.pem" "links into mango2/"
+printf '## v1.0.0-mango2.4\n\n### Breaking changes\n\n' > "$T/repo/CHANGELOG.md"
+run release-notes v1.0.0-mango2.4 >/dev/null 2>&1 && fail "empty breaking changes are refused" || ok "empty breaking changes are refused"
 exit $FAIL

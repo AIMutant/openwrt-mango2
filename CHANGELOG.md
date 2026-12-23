@@ -1,0 +1,57 @@
+# Changelog
+
+What changed in each release of openwrt-mango2, newest first. The changes of TravelWrt, which `mango2-travelwrt.bin` contains, are in [its changelog](https://github.com/AIMutant/travelwrt/blob/main/CHANGELOG.md). Release candidates (`-rcN`) are test builds for the release named before the suffix.
+
+## Unreleased
+
+### New
+
+- `mg1300-selftest` checks that the router hands out IP addresses on the LAN.
+- The notes of a release list its changes, breaking changes and pull requests; old release candidates are removed after a release.
+
+## v25.12.7-mango2.2
+
+### New
+
+- **Crash log that survives a restart:** after a kernel crash the router keeps the kernel's last messages in RAM (ramoops); `mg1300-selftest` says whether there is such a log.
+
+### Changed
+
+- `mango2-travelwrt.bin` carries TravelWrt's packages under their new names (`travelwrt-*`).
+
+### Fixed
+
+- The start page of the package feed showed an error (404).
+
+### Breaking changes
+
+- None known.
+
+## v25.12.7-mango2.1
+
+### New
+
+- OpenWrt 25.12.7.
+- Two images per release under short names: `mango2-openwrt.bin` (plain OpenWrt) and `mango2-travelwrt.bin` (with TravelWrt).
+
+### Changed
+
+- The page *System ➔ Updates* is easier to read and shows the release date in local time.
+- `mg1300-selftest` warns about RAM below 16 MB available.
+
+### Breaking changes
+
+- The image files have new names. From `v25.12.7-mango2.1-rc1` the online upgrade does not find them: flash once by hand.
+
+## v25.12.6-mango2.1
+
+The first release as openwrt-mango2.
+
+### New
+
+- OpenWrt 25.12.6 with the device support for the GL-MG1300: flash, both radios, ports, LEDs, slide switch, reset button, USB.
+- Online upgrade, self-test and hardware test; kernel modules from OpenWrt's own feed; ImageBuilder and SDK.
+
+### Breaking changes
+
+- None known.

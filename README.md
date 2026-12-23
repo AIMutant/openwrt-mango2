@@ -85,6 +85,8 @@ They are in RAM: a warm restart (crash, watchdog, `reboot`) keeps them, unpluggi
 
 **Release: v25.12.7-mango2.2** on OpenWrt 25.12.7. Verified on a real GL-MG1300: boot, both radios with the factory calibration, LEDs, slide switch and reset button, USB, Wi-Fi throughput, online upgrade with settings kept. The full list is in the [changelog of TravelWrt](https://github.com/AIMutant/travelwrt/blob/main/CHANGELOG.md#verified-on-hardware). Security problems: [SECURITY.md](SECURITY.md).
 
+What changed in each release: [CHANGELOG.md](CHANGELOG.md). After a final release the candidates older than the release before it are removed; their git tags stay.
+
 ## Packages and kernel modules
 
 The kernel of a release is configured exactly as OpenWrt's, so it has the same hash and **OpenWrt's kernel modules fit** (the build checks the hash against OpenWrt's release and stops otherwise). Kernel modules and target packages come from OpenWrt's feeds. Each release has a small **feed of its own** with the packages of this tree and the patched WLAN drivers (mt76, a higher release number than OpenWrt's, so apk keeps them), signed with [`openwrt-mango2-apk.pem`](mango2/openwrt-mango2-apk.pem):

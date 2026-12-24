@@ -10,44 +10,52 @@ hasnt(){ printf '%s' "$1" | grep -qF -- "$2" && fail "$3" || ok "$3"; }
 
 mkdir -p "$T/repo/mango2" "$T/bin"
 cp "$ROOT/mango2/release-notes.sh" "$ROOT/mango2/prune-rcs.sh" "$T/repo/mango2/"
-printf '## What differs from OpenWrt\n\n| Commit | What |\n|---|---|\n| thing | [Crash log](#crash-log) |\n\n## Next\n' > "$T/repo/README.md"
-printf '## v1.0.0-mango2.2\n\n### New\n\n- a new thing\n\n### Breaking changes\n\n- None known.\n\n## v1.0.0-mango2.1\n\n- old entry\n' > "$T/repo/CHANGELOG.md"
+printf '## Unreleased\n\nWhat comes next.\n\n## v1.0.0-mango2.2\n\nThe summary.\n\n### New\n\n- a new thing\n\n### Notes\n\n- No breaking changes.\n\n## v1.0.0-mango2.1\n\n- old entry\n' > "$T/repo/CHANGELOG.md"
 cat > "$T/bin/gh" <<'GH'
 #!/bin/sh
 case "$1 $2" in
-	"release list")
+	"release list") [ -z "${API_FAILS:-}" ] || exit 1
 		case "$*" in
 			*--exclude-pre-releases*) printf '%s\n' v1.0.0-mango2.1 v0.9.0-mango2.9 ;;
 			*--exclude-drafts*) printf '%s\n' v1.0.0-mango2.2 v1.0.0-mango2.1 v1.0.0-mango2.1-rc1 v0.9.0-mango2.1-rc1 ;;
 			*) echo "drafts not excluded" >&2; exit 1 ;;
 		esac ;;
-	"api "*) [ -z "${API_FAILS:-}" ] || exit 1; printf 'aaa\nbbb\n'; echo "$2" > "$ASKED" ;;
-	"pr list") printf 'aaa\t9\tafter\nzzz\t3\tbefore\n' ;;
 	"release delete") echo "$3" >> "$DELETED" ;;
 esac
 GH
 chmod +x "$T/bin/gh"
-run() { PATH=$T/bin:$PATH DELETED=$T/deleted ASKED=$T/asked GITHUB_REPOSITORY=a/b sh "$T/repo/mango2/$1.sh" "$2" "${3:-}"; }
+run() { PATH=$T/bin:$PATH DELETED=$T/deleted GITHUB_REPOSITORY=a/b sh "$T/repo/mango2/$1.sh" "$2" "${3:-}"; }
 
 N=$(run release-notes v1.0.0-mango2.2 25.12.7.4-r1)
-has "$N" "- [#9](https://github.com/a/b/pull/9): after" "pull request as number and description"
-grep -q 'compare/v1.0.0-mango2.1...v1.0.0-mango2.2' "$T/asked" && ok "commits since the final release before" || fail "commits since the final release before"
-[ "$(printf '%s\n' "$N" | grep -c '^- None known.')" = 1 ] && ok "breaking changes listed once" || fail "breaking changes listed once"
-has "$N" "## Pull requests since v1.0.0-mango2.1" "candidates do not count as release before"
-has "$N" "- None known." "breaking changes, also when none are known"
+[ "$(printf '%s\n' "$N" | head -1)" = "The summary." ] && ok "the summary comes first" || fail "the summary comes first"
+[ "$(printf '%s\n' "$N" | grep '^## ' | tr -d '\n')" = "## New## Notes" ] && ok "the parts as headings" || fail "the parts as headings"
 has "$N" "- a new thing" "changelog section"
 hasnt "$N" "old entry" "no other section"
-has "$N" "blob/v1.0.0-mango2.2/README.md#crash-log" "features with full links"
+has "$N" "compare/v1.0.0-mango2.1...v1.0.0-mango2.2" "changes since the final release before, not a candidate"
+has "$N" "docs/03-flash.md" "installation: a link to the docs"
 has "$N" "25.12.7.4-r1" "TravelWrt version"
+hasnt "$N" "Release candidate" "a final release is not marked as candidate"
+N=$(run release-notes v1.0.0-mango2.2-rc1)
+has "$N" "Release candidate for testing" "a candidate is marked"
+has "$N" "What comes next." "a candidate takes Unreleased"
+has "$N" "compare/v1.0.0-mango2.1...v1.0.0-mango2.2-rc1" "a candidate: changes since the release before"
 run release-notes v1.0.0-mango2.3 >/dev/null 2>&1 && fail "final without changelog is refused" || ok "final without changelog is refused"
 run release-notes v1.0.0-mango2.3-rc1 >/dev/null 2>&1 && ok "a candidate needs none" || fail "a candidate needs none"
 : > "$T/deleted"; run prune-rcs v1.0.0-mango2.2 --delete >/dev/null
 [ "$(cat "$T/deleted")" = v0.9.0-mango2.1-rc1 ] && ok "only candidates older than the release before are removed" || fail "removed: $(cat "$T/deleted")"
 N=$(API_FAILS=1 run release-notes v1.0.0-mango2.2 2>/dev/null) && fail "a failed GitHub call stops the release" || ok "a failed GitHub call stops the release"
-printf '## v1.0.0-mango2.4\n\n### New\n\n- [k](package/x.pub) [m](mango2/y.pem)\n\n### Breaking changes\n\n- None known.\n' > "$T/repo/CHANGELOG.md"
+printf '## v1.0.0-mango2.4\n\nText.\n\n### New\n\n- [k](package/x.pub) [m](mango2/y.pem) [r](README.md#crash-log)\n\n### Notes\n\n- No breaking changes.\n' > "$T/repo/CHANGELOG.md"
 N=$(run release-notes v1.0.0-mango2.4)
 has "$N" "blob/v1.0.0-mango2.4/package/x.pub" "links into package/"
 has "$N" "blob/v1.0.0-mango2.4/mango2/y.pem" "links into mango2/"
-printf '## v1.0.0-mango2.4\n\n### Breaking changes\n\n' > "$T/repo/CHANGELOG.md"
-run release-notes v1.0.0-mango2.4 >/dev/null 2>&1 && fail "empty breaking changes are refused" || ok "empty breaking changes are refused"
+has "$N" "blob/v1.0.0-mango2.4/README.md#crash-log" "links into the README"
+for bad in '### Notes\n\n- a\n' 'Text.\n\n### New\n\n- a\n' 'Text.\n\n### Notes\n\n' 'Text.\n\n### Fixed\n\n- a\n\n### New\n\n- a\n\n### Notes\n\n- a\n'; do
+	printf "## v1.0.0-mango2.4\n\n$bad" > "$T/repo/CHANGELOG.md"
+	run release-notes v1.0.0-mango2.4 >/dev/null 2>&1 && fail "another structure is refused: $bad" || ok "another structure is refused"
+done
+# the real changelog: every release in it has the structure
+grep -oE '^## v[0-9.]+-mango2\.[0-9]+$' "$ROOT/CHANGELOG.md" | cut -c4- | while read -r t; do
+	sh "$ROOT/mango2/release-notes.sh" --check "$t" || echo "$t"
+done > "$T/bad" 2>&1
+[ ! -s "$T/bad" ] && ok "CHANGELOG.md: every release has the structure" || fail "CHANGELOG.md: $(cat "$T/bad")"
 exit $FAIL

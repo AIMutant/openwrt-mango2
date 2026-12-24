@@ -84,7 +84,7 @@ They are in RAM: a warm restart (crash, watchdog, `reboot`) keeps them, unpluggi
 
 ## Status
 
-**Release: v25.12.7-mango2.3** on OpenWrt 25.12.7. Verified on a real GL-MG1300: boot, both radios with the factory calibration, LEDs, slide switch and reset button, USB, Wi-Fi throughput, online upgrade with settings kept. The full list is in the [changelog of TravelWrt](https://github.com/AIMutant/travelwrt/blob/main/CHANGELOG.md#verified-on-hardware). Security problems: [SECURITY.md](SECURITY.md).
+**Release: v25.12.7-mango2.4** on OpenWrt 25.12.7. Verified on a real GL-MG1300: boot, both radios with the factory calibration, LEDs, slide switch and reset button, USB, Wi-Fi throughput, online upgrade with settings kept. The full list is in the [changelog of TravelWrt](https://github.com/AIMutant/travelwrt/blob/main/CHANGELOG.md#verified-on-hardware). Security problems: [SECURITY.md](SECURITY.md).
 
 What changed in each release: [CHANGELOG.md](CHANGELOG.md). After a final release the candidates older than the release before it are removed; their git tags stay.
 

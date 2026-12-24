@@ -4,77 +4,89 @@ What changed in each release of openwrt-mango2, newest first. The changes of Tra
 
 ## v25.12.7-mango2.4
 
-### Fixed
-
-- `mango2-travelwrt`: saving works again on *My Wi-Fi* and for the address range and the WAN port. In `v25.12.7-mango2.3` *Save & Apply* changed nothing there, and after a fresh flash without a cable the router could become unreachable at the next restart ([TravelWrt #294](https://github.com/AIMutant/travelwrt/issues/294)).
+This release updates TravelWrt to `v25.12.7-mg1300.6`, which makes saving reliable again, and adds the version to the names of the image files.
 
 ### Changed
 
-- The images carry the version in their file names: `mango2-travelwrt-v25.12.7-mango2.4.bin`, `mango2-openwrt-v25.12.7-mango2.4.bin`. The names without it stay in the releases for the online upgrade of older images.
-- `mango2-travelwrt` carries TravelWrt `v25.12.7-mg1300.6`: one way of saving on all settings pages, clearer texts ([its changelog](https://github.com/AIMutant/travelwrt/blob/main/CHANGELOG.md#v25127-mg13006)).
+- **TravelWrt `v25.12.7-mg1300.6`** in `mango2-travelwrt`: one way of saving on all settings pages, and clearer texts ([release notes](https://github.com/AIMutant/travelwrt/releases/tag/v25.12.7-mg1300.6)).
+- **Version in the file names:** `mango2-travelwrt-v25.12.7-mango2.4.bin` and `mango2-openwrt-v25.12.7-mango2.4.bin`. The same images are also there under the names without it, for the online upgrade of older images.
 
-### Breaking changes
+### Fixed
 
-- `mango2-travelwrt`: the first Wi-Fi after a fresh flash is called `TravelWrt-XXXX` instead of `Mango2-XXXX`; the password stays `TravelWrt`. An update with *Keep Settings* keeps the name.
+- **Saving in `mango2-travelwrt`:** *Save & Apply* works again on *My Wi-Fi*, for the address range and for the WAN port. After a fresh flash without a cable the router could become unreachable at the next restart ([TravelWrt #294](https://github.com/AIMutant/travelwrt/issues/294)).
+
+### Notes
+
+- **Breaking:** in `mango2-travelwrt` the first Wi-Fi after a fresh flash is called `TravelWrt-XXXX` instead of `Mango2-XXXX`. The password stays `TravelWrt`. An update with *Keep Settings* keeps the name.
 
 ## v25.12.7-mango2.3
 
+This release updates TravelWrt to `v25.12.7-mg1300.5` with its new *Tunnels* page and extends the self-test.
+
 ### New
 
-- `mg1300-selftest` checks that the router hands out IP addresses on the LAN.
-- The notes of a release list its changes, breaking changes and pull requests; old release candidates are removed after a release.
+- **Self-test:** `mg1300-selftest` checks that the router hands out IP addresses on the LAN.
 
 ### Changed
 
-- `mango2-travelwrt.bin` carries TravelWrt `v25.12.7-mg1300.5`: the page *Tunnels*, and `TravelWrt` as the password of the first Wi-Fi after a flash ([its changelog](https://github.com/AIMutant/travelwrt/blob/main/CHANGELOG.md#v25127-mg13005)).
+- **TravelWrt `v25.12.7-mg1300.5`** in `mango2-travelwrt.bin`: one page for all tunnels, with OpenVPN, OpenConnect, IKEv2, ZeroTier and Tor as optional packages ([release notes](https://github.com/AIMutant/travelwrt/releases/tag/v25.12.7-mg1300.5)).
 
-### Breaking changes
+### Notes
 
-- `mango2-travelwrt.bin`: the first Wi-Fi after a fresh flash (`Mango2-XXXX`) has the password `TravelWrt` instead of `mango2setup`. TravelWrt's other breaking changes are in its changelog.
+- **Breaking:** in `mango2-travelwrt.bin` the first Wi-Fi after a fresh flash (`Mango2-XXXX`) has the password `TravelWrt` instead of `mango2setup`. TravelWrt's other breaking changes are in its release notes.
+- **Known issue** in `mango2-travelwrt.bin`: *Save & Apply* on *My Wi-Fi* changes nothing, and after a fresh flash without a cable the router can become unreachable ([TravelWrt #294](https://github.com/AIMutant/travelwrt/issues/294)). Fixed in `v25.12.7-mango2.4`.
 
 ## v25.12.7-mango2.2
 
+This release adds a crash log that survives a restart and updates TravelWrt to `v25.12.7-mg1300.4`.
+
 ### New
 
-- **Crash log that survives a restart:** after a kernel crash the router keeps the kernel's last messages in RAM (ramoops); `mg1300-selftest` says whether there is such a log.
+- **Crash log:** after a kernel crash the router keeps the kernel's last messages in RAM (ramoops). `mg1300-selftest` says whether there is such a log. [Crash log](README.md#crash-log)
 
 ### Changed
 
-- `mango2-travelwrt.bin` carries TravelWrt's packages under their new names (`travelwrt-*`).
+- **TravelWrt `v25.12.7-mg1300.4`** in `mango2-travelwrt.bin`, with the packages under their new names `travelwrt-*` ([release notes](https://github.com/AIMutant/travelwrt/releases/tag/v25.12.7-mg1300.4)).
 
 ### Fixed
 
 - The start page of the package feed showed an error (404).
 
-### Breaking changes
+### Notes
 
-- None known.
+- No breaking changes.
+- **Known issue** in `mango2-travelwrt.bin`: *Save & Apply* on *My Wi-Fi* changes nothing, and after a fresh flash without a cable the router can become unreachable ([TravelWrt #294](https://github.com/AIMutant/travelwrt/issues/294)). Fixed in `v25.12.7-mango2.4`.
 
 ## v25.12.7-mango2.1
 
+This release moves to OpenWrt 25.12.7 and offers two images: plain OpenWrt, and OpenWrt with TravelWrt ready to use.
+
 ### New
 
-- OpenWrt 25.12.7.
-- Two images per release under short names: `mango2-openwrt.bin` (plain OpenWrt) and `mango2-travelwrt.bin` (with TravelWrt).
+- **OpenWrt 25.12.7** as the base.
+- **Two images:** `mango2-openwrt.bin` is plain OpenWrt, `mango2-travelwrt.bin` contains [TravelWrt](https://github.com/AIMutant/travelwrt) `v25.12.7-mg1300.2`.
 
 ### Changed
 
 - The page *System ➔ Updates* is easier to read and shows the release date in local time.
-- `mg1300-selftest` warns about RAM below 16 MB available.
+- `mg1300-selftest` warns when less than 16 MB of RAM are available.
 
-### Breaking changes
+### Notes
 
-- The image files have new names. From `v25.12.7-mango2.1-rc1` the online upgrade does not find them: flash once by hand.
+- **Breaking:** the image files have new names. From `v25.12.7-mango2.1-rc1` the online upgrade does not find them; flash once by hand.
+- **Known issue** in `mango2-travelwrt.bin`: *Save & Apply* on *My Wi-Fi* changes nothing, and after a fresh flash without a cable the router can become unreachable ([TravelWrt #294](https://github.com/AIMutant/travelwrt/issues/294)). Fixed in `v25.12.7-mango2.4`.
 
 ## v25.12.6-mango2.1
 
-The first release as openwrt-mango2.
+The first release as openwrt-mango2: OpenWrt 25.12.6 for the GL.iNet GL-MG1300 (Mango 2).
 
 ### New
 
-- OpenWrt 25.12.6 with the device support for the GL-MG1300: flash, both radios, ports, LEDs, slide switch, reset button, USB.
-- Online upgrade, self-test and hardware test; kernel modules from OpenWrt's own feed; ImageBuilder and SDK.
+- **Device support** for the GL-MG1300: flash, both radios, ports, LEDs, slide switch, reset button and USB.
+- **Tools:** online upgrade, self-test and hardware test.
+- **For developers:** kernel modules from OpenWrt's own feed, ImageBuilder and SDK.
 
-### Breaking changes
+### Notes
 
-- None known.
+- The image to flash is `openwrt-ramips-mt7621-glinet_gl-mg1300-squashfs-sysupgrade.bin`.
+- Superseded by the releases for OpenWrt 25.12.7.

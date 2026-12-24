@@ -241,7 +241,7 @@ jobs:
           flags=(--target "$GITHUB_SHA")
           [[ "$TAG" == *-rc* ]] && flags+=(--prerelease)
           notes=$(mktemp)
-          END=$GITHUB_SHA sh mango2/release-notes.sh "$TAG" "$(sed -n 's/^travelwrt-mango2 - //p; s/^mango2-plus - //p' out/mango2-travelwrt.manifest 2>/dev/null)" > "$notes"
+          sh mango2/release-notes.sh "$TAG" "$(sed -n 's/^travelwrt-mango2 - //p; s/^mango2-plus - //p' out/mango2-travelwrt.manifest 2>/dev/null)" > "$notes"
           gh release create "$TAG" rel/* "${flags[@]}" --draft --title "$TAG" --notes-file "$notes"
           want=$(cd rel && ls | sort)
           have=$(gh api "repos/$GITHUB_REPOSITORY/releases" --paginate --jq ".[] | select(.tag_name == \"$TAG\" and .draft) | .assets[].name" | sort)

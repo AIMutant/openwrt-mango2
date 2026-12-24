@@ -2,11 +2,20 @@
 
 What changed in each release of openwrt-mango2, newest first. The changes of TravelWrt, which `mango2-travelwrt.bin` contains, are in [its changelog](https://github.com/AIMutant/travelwrt/blob/main/CHANGELOG.md). Release candidates (`-rcN`) are test builds for the release named before the suffix.
 
-## Unreleased
+## v25.12.7-mango2.4
+
+### Fixed
+
+- `mango2-travelwrt`: saving works again on *My Wi-Fi* and for the address range and the WAN port. In `v25.12.7-mango2.3` *Save & Apply* changed nothing there, and after a fresh flash without a cable the router could become unreachable at the next restart ([TravelWrt #294](https://github.com/AIMutant/travelwrt/issues/294)).
 
 ### Changed
 
 - The images carry the version in their file names: `mango2-travelwrt-v25.12.7-mango2.4.bin`, `mango2-openwrt-v25.12.7-mango2.4.bin`. The names without it stay in the releases for the online upgrade of older images.
+- `mango2-travelwrt` carries TravelWrt `v25.12.7-mg1300.6`: one way of saving on all settings pages, clearer texts ([its changelog](https://github.com/AIMutant/travelwrt/blob/main/CHANGELOG.md#v25127-mg13006)).
+
+### Breaking changes
+
+- `mango2-travelwrt`: the first Wi-Fi after a fresh flash is called `TravelWrt-XXXX` instead of `Mango2-XXXX`; the password stays `TravelWrt`. An update with *Keep Settings* keeps the name.
 
 ## v25.12.7-mango2.3
 

@@ -54,13 +54,14 @@ The rest is OpenWrt as released, including the defaults: **the router is at `192
 
 ## Download
 
-Every [release](../../releases) has four files, nothing more:
+Every [release](../../releases) has these files:
 
 | File | What it is |
 |---|---|
-| `mango2-openwrt.bin` | plain OpenWrt: the tree of this repository, nothing else |
-| `mango2-travelwrt.bin` | the same OpenWrt with [TravelWrt](https://github.com/AIMutant/travelwrt) ready to use: made from the ImageBuilder of the same build and the packages of TravelWrt's newest release (named in the release notes) |
-| `sha256sums` | the checksums of both images |
+| `mango2-openwrt-<version>.bin` | plain OpenWrt: the tree of this repository, nothing else |
+| `mango2-travelwrt-<version>.bin` | the same OpenWrt with [TravelWrt](https://github.com/AIMutant/travelwrt) ready to use: made from the ImageBuilder of the same build and the packages of TravelWrt's newest release (named in the release notes) |
+| `mango2-openwrt.bin`, `mango2-travelwrt.bin` | the same two images without the version in the name, for the online upgrade of images up to `v25.12.7-mango2.4-rc1`; releases up to that one have only these |
+| `sha256sums` | the checksums of the images |
 | `sha256sums.sig` | its signature, key [`mango2.pub`](package/mango2/mango2-release/files/etc/gl-upgrade.d/mango2.pub) |
 
 Both are sysupgrade images, flashed the same way. The online upgrade (**System ➔ Updates**) takes the one of the kind already installed. The ImageBuilder, the SDK, the initramfs kernel and the manifests of a release build are in the artifact of its [Build run](../../actions/workflows/build.yml) (kept 90 days), or built with `MANGO2_FULL=1` (see [Build](#build)).
@@ -69,7 +70,7 @@ Coming from `v25.12.7-mango2.1-rc1`: its online upgrade looks for the old, long 
 
 ## Install
 
-The steps are the same as for TravelWrt, whose documentation covers them in detail: [back up](https://github.com/AIMutant/travelwrt/blob/main/docs/01-backup.md), [download and check this image](https://github.com/AIMutant/travelwrt/blob/main/docs/02-download.md#modular-openwrt-mango2), [flash from GL's firmware or U-Boot](https://github.com/AIMutant/travelwrt/blob/main/docs/03-flash.md), then optionally [the installer of TravelWrt](https://github.com/AIMutant/travelwrt/blob/main/docs/03-flash.md#way-a-the-installer). Take `mango2-openwrt.bin` or `mango2-travelwrt.bin` with `sha256sums` and `sha256sums.sig` from the [releases of this repository](../../releases).
+The steps are the same as for TravelWrt, whose documentation covers them in detail: [back up](https://github.com/AIMutant/travelwrt/blob/main/docs/01-backup.md), [download and check this image](https://github.com/AIMutant/travelwrt/blob/main/docs/02-download.md#modular-openwrt-mango2), [flash from GL's firmware or U-Boot](https://github.com/AIMutant/travelwrt/blob/main/docs/03-flash.md), then optionally [the installer of TravelWrt](https://github.com/AIMutant/travelwrt/blob/main/docs/03-flash.md#way-a-the-installer). Take `mango2-openwrt-<version>.bin` or `mango2-travelwrt-<version>.bin` with `sha256sums` and `sha256sums.sig` from the [releases of this repository](../../releases).
 
 After flashing, open `http://192.168.1.1`, set a password, and run `mg1300-selftest` on the router. From v25.12.7-mango2.3 on it also checks that the router hands out IP addresses on the LAN.
 

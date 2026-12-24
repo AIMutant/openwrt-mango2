@@ -1,7 +1,7 @@
 include $(TOPDIR)/rules.mk
 
 PKG_NAME:=gl-upgrade
-PKG_RELEASE:=1
+PKG_RELEASE:=2
 PKG_LICENSE:=GPL-2.0-only
 # in the target packages of this build: the openwrt-mango2 feed and the ImageBuilder carry them
 PKG_FLAGS:=nonshared

@@ -31,5 +31,6 @@ grep -q '49-mango2-image-name' "$D/../package/mango2/mango2-release/Makefile" &&
 grep -q 'name: TravelWrt image' "$D/../.github/workflows/build.yml" && [ "$(grep -c 'GH_TOKEN: \${{ github.token }}' "$D/../.github/workflows/build.yml")" -ge 1 ] \
 	&& ! sed -n '/- name: Build$/,/- name: TravelWrt image/p' "$D/../.github/workflows/build.yml" | grep -q GH_TOKEN && ok "workflow: the token only in the step of the TravelWrt image" || fail "workflow: token in the build step"
 grep -q 'path: |' "$D/../.github/workflows/build.yml" && grep -q 'rel/mango2-openwrt.bin\|"$rel/mango2-openwrt.bin"' "$D/../.github/workflows/build.yml" && ok "workflow: the release gets mango2-openwrt.bin" || fail "workflow: release files"
+grep -q 'cp "$f.bin" "$f-$V.bin"' "$D/../.github/workflows/build.yml" && ok "workflow: the version in the file names" || fail "workflow: version in the file names"
 grep -q '^IMAGE_ASSET_NAME="mango2-openwrt.bin"' "$D/../package/mango2/mango2-release/files/etc/gl-upgrade.conf" && ok "online upgrade: looks for mango2-openwrt.bin" || fail "online upgrade: asset name"
 exit $FAIL

@@ -31,6 +31,7 @@ KEY_DIR="${KEY_DIR:-/etc/gl-upgrade.d}"
 USIGN="${USIGN:-usign}"
 MIN_FREE_KB="${MIN_FREE_KB:-25600}"
 DOWNLOAD_DIR="${DOWNLOAD_DIR:-/tmp/gl-upgrade}"
+IMAGE_FILE="" # the image of the chosen release, set by cmd_download
 
 ACTION="check"
 TARGET_TAG=""
@@ -307,6 +308,19 @@ parse_asset_url() {
 	printf '%s' "$url"
 }
 
+# The image in this release: with the release's tag in its name (mango2-openwrt-v25.12.7-mango2.4.bin),
+# in releases up to v25.12.7-mango2.4-rc1 without
+image_asset() {
+	local tag name
+	tag=$(parse_json_field "$1" "tag_name")
+	name="${IMAGE_ASSET_NAME%.bin}-$tag.bin"
+	if printf '%s' "$1" | grep -Eq "\"name\": *\"$(printf '%s' "$name" | sed 's/[.]/\\./g')\""; then
+		printf '%s' "$name"
+	else
+		printf '%s' "$IMAGE_ASSET_NAME"
+	fi
+}
+
 version_compare() {
 	[ "$1" = "$2" ] && return 0
 	local a="${1#v}"
@@ -414,7 +428,7 @@ cmd_check() {
 		local is_update=false
 		[ "$cmp" -eq 2 ] && is_update=true
 		local dl_url
-		dl_url=$(parse_asset_url "$json" "$IMAGE_ASSET_NAME")
+		dl_url=$(parse_asset_url "$json" "$(image_asset "$json")")
 		cat <<EOF
 {
   "local_version": "$local_ver",
@@ -498,18 +512,19 @@ cmd_download() {
 		fi
 	fi
 
+	IMAGE_FILE=$(image_asset "$json")
 	local image_url
-	image_url=$(parse_asset_url "$json" "$IMAGE_ASSET_NAME")
+	image_url=$(parse_asset_url "$json" "$IMAGE_FILE")
 	local checksum_url
 	checksum_url=$(parse_asset_url "$json" "$CHECKSUM_ASSET_NAME")
 
 	if [ -z "$image_url" ]; then
-		error "Could not determine download URL for $IMAGE_ASSET_NAME!"
+		error "Could not determine download URL for $IMAGE_FILE!"
 		exit 1
 	fi
 
 	mkdir -p "$DOWNLOAD_DIR"
-	local img_file="${DOWNLOAD_DIR}/${IMAGE_ASSET_NAME}"
+	local img_file="${DOWNLOAD_DIR}/${IMAGE_FILE}"
 	local chk_file="${DOWNLOAD_DIR}/${CHECKSUM_ASSET_NAME}"
 
 	log "Downloading checksums from $checksum_url..."
@@ -522,9 +537,9 @@ cmd_download() {
 
 	log "Verifying SHA256 checksum..."
 	local expected_hash
-	expected_hash=$(grep "$IMAGE_ASSET_NAME" "$chk_file" 2>/dev/null | awk '{print $1}')
+	expected_hash=$(awk -v n="$IMAGE_FILE" '{f = $2; sub(/^[*]?([.]\/)?/, "", f)} f == n {print $1; exit}' "$chk_file" 2>/dev/null)
 	if [ -z "$expected_hash" ]; then
-		error "Could not find checksum for $IMAGE_ASSET_NAME in $chk_file!"
+		error "Could not find checksum for $IMAGE_FILE in $chk_file!"
 		exit 1
 	fi
 
@@ -554,7 +569,7 @@ cmd_download() {
 cmd_flash() {
 	cmd_download
 
-	local img_file="${DOWNLOAD_DIR}/${IMAGE_ASSET_NAME}"
+	local img_file="${DOWNLOAD_DIR}/${IMAGE_FILE}"
 	local flash_opts=""
 	[ "$NO_BACKUP" -eq 1 ] && flash_opts="-n"
 

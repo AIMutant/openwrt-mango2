@@ -26,8 +26,9 @@ echo "OpenWrt for the GL.iNet GL-MG1300 (Mango 2); see the [README]($URL#readme)
 echo
 echo "| File | What it is |"
 echo "|---|---|"
-echo "| \`mango2-openwrt.bin\` | plain OpenWrt with the device support and nothing else |"
-echo "| \`mango2-travelwrt.bin\` | the same with [TravelWrt](https://github.com/AIMutant/travelwrt)${VER:+ $VER}: the travel-router interface, ready to use |"
+echo "| \`mango2-openwrt-$TAG.bin\` | plain OpenWrt with the device support and nothing else |"
+echo "| \`mango2-travelwrt-$TAG.bin\` | the same with [TravelWrt](https://github.com/AIMutant/travelwrt)${VER:+ $VER}: the travel-router interface, ready to use |"
+echo "| \`mango2-openwrt.bin\`, \`mango2-travelwrt.bin\` | the same two images, for the online upgrade of older images, which asks for these names |"
 echo
 if [ "$FINAL" = 1 ]; then
 	echo "## Features"

@@ -2,6 +2,12 @@
 
 What changed in each release of openwrt-mango2, newest first. The changes of TravelWrt, which `mango2-travelwrt.bin` contains, are in [its changelog](https://github.com/AIMutant/travelwrt/blob/main/CHANGELOG.md). Release candidates (`-rcN`) are test builds for the release named before the suffix.
 
+## Unreleased
+
+### Changed
+
+- The images carry the version in their file names: `mango2-travelwrt-v25.12.7-mango2.4.bin`, `mango2-openwrt-v25.12.7-mango2.4.bin`. The names without it stay in the releases for the online upgrade of older images.
+
 ## v25.12.7-mango2.3
 
 ### New

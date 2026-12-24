@@ -159,6 +159,21 @@ jobs:
           cp bin/travelwrt/mango2-travelwrt.manifest "$GITHUB_WORKSPACE/out/"
           cp bin/travelwrt/mango2-travelwrt.bin "$GITHUB_WORKSPACE/rel/"
 
+      # The version in the file names (a test build: the commit). A release also has both images
+      # under their names without it: the online upgrade up to v25.12.7-mango2.4-rc1 asks for those.
+      - name: Version in the file names
+        env:
+          V: ${{ inputs.release_tag || github.sha }}
+          TAG: ${{ inputs.release_tag }}
+        run: |
+          case $V in v*) ;; *) V=test-${V:0:10} ;; esac
+          cd rel
+          for f in mango2-openwrt mango2-travelwrt; do
+            [ -f "$f.bin" ] || continue
+            cp "$f.bin" "$f-$V.bin"
+            [ -n "$TAG" ] || rm "$f.bin"
+          done
+
       - name: Checksums
         run: cd rel && sha256sum ./* > sha256sums && ls -l
 

@@ -40,7 +40,7 @@ has "$N" "Release candidate for testing" "a candidate is marked"
 has "$N" "What comes next." "a candidate takes Unreleased"
 has "$N" "compare/v1.0.0-mango2.1...v1.0.0-mango2.2-rc1" "a candidate: changes since the release before"
 run release-notes v1.0.0-mango2.3 >/dev/null 2>&1 && fail "final without changelog is refused" || ok "final without changelog is refused"
-run release-notes v1.0.0-mango2.3-rc1 >/dev/null 2>&1 && ok "a candidate needs none" || fail "a candidate needs none"
+run release-notes v1.0.0-mango2.3-rc1 >/dev/null 2>&1 && ok "a candidate only needs Unreleased" || fail "a candidate only needs Unreleased"
 : > "$T/deleted"; run prune-rcs v1.0.0-mango2.2 --delete >/dev/null
 [ "$(cat "$T/deleted")" = v0.9.0-mango2.1-rc1 ] && ok "only candidates older than the release before are removed" || fail "removed: $(cat "$T/deleted")"
 N=$(API_FAILS=1 run release-notes v1.0.0-mango2.2 2>/dev/null) && fail "a failed GitHub call stops the release" || ok "a failed GitHub call stops the release"
@@ -53,6 +53,7 @@ for bad in '### Notes\n\n- a\n' 'Text.\n\n### New\n\n- a\n' 'Text.\n\n### Notes\
 	printf "## v1.0.0-mango2.4\n\n$bad" > "$T/repo/CHANGELOG.md"
 	run release-notes v1.0.0-mango2.4 >/dev/null 2>&1 && fail "another structure is refused: $bad" || ok "another structure is refused"
 done
+run release-notes v1.0.0-mango2.5-rc1 >/dev/null 2>&1 && fail "a candidate without changes is refused" || ok "a candidate without changes is refused"
 # the real changelog: every release in it has the structure
 grep -oE '^## v[0-9.]+-mango2\.[0-9]+$' "$ROOT/CHANGELOG.md" | cut -c4- | while read -r t; do
 	sh "$ROOT/mango2/release-notes.sh" --check "$t" || echo "$t"

@@ -492,6 +492,8 @@ verify_signature() {
 
 cmd_download() {
 	check_board
+	# an image downloaded before: it is in RAM, and its name may carry another version
+	rm -f "$DOWNLOAD_DIR/$IMAGE_ASSET_NAME" "$DOWNLOAD_DIR/${IMAGE_ASSET_NAME%.bin}"-v*.bin
 	check_memory
 
 	local local_ver

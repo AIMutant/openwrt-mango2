@@ -116,6 +116,8 @@ check "version in the name: download works" test $rc -eq 0
 check "version in the name: that file" sh -c "cmp -s '$R/$VIMG' '$T/dl/$VIMG' && [ ! -e '$T/dl/$IMG' ]"
 FAKE_REL=$R PATH="$T/bin:$PATH" GL_UPGRADE_CONF=$T/sig.conf sh "$GL" check --json >"$T/o" 2>/dev/null
 check "version in the name: check names it" grep -q "$VIMG" "$T/o"
+echo old > "$T/dl/mango2-openwrt-v98.0-mango2.1.bin"; echo mine > "$T/dl/other.bin"; dl
+check "an older image goes, other files stay" sh -c "[ ! -e '$T/dl/mango2-openwrt-v98.0-mango2.1.bin' ] && [ -e '$T/dl/$VIMG' ] && [ -e '$T/dl/other.bin' ]"
 cp "$T/latest.keep" "$R/latest.json"; rm -rf "$T/dl"; dl; rc=$?
 check "release without it: the old name" sh -c "[ $rc -eq 0 ] && cmp -s '$R/$IMG' '$T/dl/$IMG'"
 

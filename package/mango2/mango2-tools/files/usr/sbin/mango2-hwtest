@@ -1,6 +1,6 @@
 #!/bin/sh
 # Hardware checks for the GL-MG1300, results are meant to be pasted into
-# issues #6, #8 and #9.   mg1300-hwtest [gpio|leds|events]
+# issues #6, #8 and #9.   mango2-hwtest [gpio|leds|events]
 
 gpio_lines() {
 	echo "== /sys/kernel/debug/gpio (switch, reset, usb-control, usb-power)"
@@ -14,11 +14,11 @@ cmd_gpio() {
 	gpio_lines
 	echo
 	echo "Which position did the first listing show? Compare 'hi'/'lo' of the line"
-	echo "with the position you want as \"on\" and set mg1300.switch.boot_level to"
-	echo "that word (hi|lo); mg1300.switch.invert swaps what \"pressed\" means."
+	echo "with the position you want as \"on\" and set travelwrt.switch.boot_level to"
+	echo "that word (hi|lo); travelwrt.switch.invert swaps what \"pressed\" means."
 	echo
 	echo "usb-control (GPIO 15): note the level without a device, then with a phone,"
-	echo "then with a power-hungry device; run 'mg1300-hwtest gpio' again for each."
+	echo "then with a power-hungry device; run 'mango2-hwtest gpio' again for each."
 }
 
 cmd_events() {

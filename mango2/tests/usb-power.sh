@@ -1,7 +1,7 @@
 #!/bin/sh
-# Tests for package/mango2/mango2-tools/files/usr/sbin/mg1300-usb-power and the USB power node of the device tree (#26)
+# Tests for package/mango2/mango2-tools/files/usr/sbin/mango2-usb-power and the USB power node of the device tree (#26)
 ROOT=$(cd "$(dirname "$0")/../.." && pwd)
-B=$ROOT/package/mango2/mango2-tools/files/usr/sbin/mg1300-usb-power
+B=$ROOT/package/mango2/mango2-tools/files/usr/sbin/mango2-usb-power
 DTS=$ROOT/target/linux/ramips/dts/mt7621_glinet_gl-mg1300.dts
 T=$(mktemp -d); trap 'rm -rf "$T"' EXIT
 FAIL=0
@@ -33,7 +33,7 @@ grep -q 'gpios = <&gpio 12 GPIO_ACTIVE_HIGH>' "$DTS" && ok "on GPIO 12" || fail 
 
 # selftest reports the state
 echo 1 > "$T/value"
-MG1300_USB_POWER=$T/value sh "$ROOT/package/mango2/mango2-tools/files/usr/sbin/mg1300-selftest" --offline 2>/dev/null | grep -q 'ok    USB port power on' && ok "selftest: power on" || fail "selftest: power on"
+MG1300_USB_POWER=$T/value sh "$ROOT/package/mango2/mango2-tools/files/usr/sbin/mango2-selftest" --offline 2>/dev/null | grep -q 'ok    USB port power on' && ok "selftest: power on" || fail "selftest: power on"
 echo 0 > "$T/value"
-MG1300_USB_POWER=$T/value sh "$ROOT/package/mango2/mango2-tools/files/usr/sbin/mg1300-selftest" --offline 2>/dev/null | grep -q 'WARN  USB port power is off' && ok "selftest: power off is a warning" || fail "selftest: power off is a warning"
+MG1300_USB_POWER=$T/value sh "$ROOT/package/mango2/mango2-tools/files/usr/sbin/mango2-selftest" --offline 2>/dev/null | grep -q 'WARN  USB port power is off' && ok "selftest: power off is a warning" || fail "selftest: power off is a warning"
 exit $FAIL

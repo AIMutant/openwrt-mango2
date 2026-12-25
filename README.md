@@ -31,7 +31,7 @@
 2. **[Download](https://github.com/AIMutant/travelwrt/blob/main/docs/02-download.md)** an image from the [releases](../../releases) and check its signature.
 3. **[Flash](https://github.com/AIMutant/travelwrt/blob/main/docs/03-flash.md)** it without keeping the old settings.
 4. **Open the router:** `http://192.168.1.1` with plain OpenWrt, `http://192.168.8.1` with TravelWrt, and set a password.
-5. **[Test](https://github.com/AIMutant/travelwrt/blob/main/docs/04-test.md)** the router with `mg1300-selftest`.
+5. **[Test](https://github.com/AIMutant/travelwrt/blob/main/docs/04-test.md)** the router with `mango2-selftest` (`mg1300-selftest` in images up to mango2.4).
 
 ## Documentation
 
@@ -58,7 +58,7 @@ Sources:
 
 ## Contributing
 
-- **Test on real hardware** and post the result of `mg1300-selftest` in the [issues](../../issues). Remove passwords, keys and MAC addresses first.
+- **Test on real hardware** and post the result of `mango2-selftest` (`mg1300-selftest` in images up to mango2.4) in the [issues](../../issues). Remove passwords, keys and MAC addresses first.
 - **Device support, images and online upgrade** belong here; pages and travel functions belong to [TravelWrt](https://github.com/AIMutant/travelwrt/issues).
 - **Pull requests** are welcome. [How to build and test](mango2/README.md#build).
 - **Report security problems** privately, as described in [SECURITY.md](SECURITY.md).

@@ -88,7 +88,7 @@
 	};
 
 	/* USB port power (GPIO 12), on at boot. Exported as /sys/class/gpio/usb_power like in
-	 * GL.iNet's upstream submission, so the port can be power-cycled (mg1300-usb-power, #26). */
+	 * GL.iNet's upstream submission, so the port can be power-cycled (mango2-usb-power, #26). */
 	gpio-export {
 		compatible = "gpio-export";
 

@@ -1,8 +1,8 @@
 #!/bin/sh
-# Tests for package/mango2/mango2-tools/files/usr/sbin/mg1300-selftest. The development machine is not a router,
+# Tests for package/mango2/mango2-tools/files/usr/sbin/mango2-selftest. The development machine is not a router,
 # so the real checks fail; what is tested is that the script reports that cleanly.
 ROOT=$(cd "$(dirname "$0")/../.." && pwd)
-S=$ROOT/package/mango2/mango2-tools/files/usr/sbin/mg1300-selftest
+S=$ROOT/package/mango2/mango2-tools/files/usr/sbin/mango2-selftest
 T=$(mktemp -d); trap 'rm -rf "$T"' EXIT
 FAIL=0
 ok()   { echo "ok   $1"; }

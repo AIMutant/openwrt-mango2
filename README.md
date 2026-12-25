@@ -73,6 +73,8 @@ Sources:
 
 This is an independent community project, not affiliated with GL.iNet or OpenWrt. Much of it was written with AI assistance. Flashing firmware can make a router unusable: use it at your own risk, without any warranty.
 
+It might also kill your cat, take over the world or run off with your wife. None of this has been observed in testing so far. 😉
+
 ## License
 
 GPL-2.0, see [COPYING](COPYING).

@@ -299,7 +299,7 @@ return view.extend({
 		/* links to the advanced pages, where an image built on this one has them (TravelWrt) */
 		const more = E('div');
 		body.appendChild(more);
-		L.require('mg1300.links').then(links => more.replaceWith(links.more([ 'admin/system/package-manager' ]))).catch(() => {});
+		L.require('travelwrt.links').catch(() => L.require('mg1300.links')).then(links => more.replaceWith(links.more([ 'admin/system/package-manager' ]))).catch(() => {});
 
 		return body;
 	},

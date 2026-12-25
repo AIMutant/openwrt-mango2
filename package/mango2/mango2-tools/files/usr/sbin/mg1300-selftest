@@ -132,7 +132,8 @@ fi
 
 # 12 checks of images built on this one (TravelWrt): one shell snippet per file, using ok,
 # warn, fail, info and have
-for f in "${MG1300_SELFTEST_D:-/usr/share/mg1300/selftest.d}"/*.sh; do
+# TravelWrt's checks: its directory is called travelwrt, up to now mg1300
+for f in ${MG1300_SELFTEST_D:+"$MG1300_SELFTEST_D"/*.sh} $([ -n "${MG1300_SELFTEST_D:-}" ] || ls /usr/share/travelwrt/selftest.d/*.sh /usr/share/mg1300/selftest.d/*.sh 2>/dev/null); do
 	# shellcheck source=/dev/null
 	[ -r "$f" ] && . "$f"
 done

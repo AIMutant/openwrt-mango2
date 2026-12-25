@@ -10,7 +10,7 @@ hasnt(){ printf '%s' "$1" | grep -qF -- "$2" && fail "$3" || ok "$3"; }
 
 mkdir -p "$T/repo/mango2" "$T/bin"
 cp "$ROOT/mango2/release-notes.sh" "$ROOT/mango2/prune-rcs.sh" "$T/repo/mango2/"
-printf '## Unreleased\n\nWhat comes next.\n\n## v1.0.0-mango2.2\n\nThe summary.\n\n### New\n\n- a new thing\n\n### Notes\n\n- No breaking changes.\n\n## v1.0.0-mango2.1\n\n- old entry\n' > "$T/repo/CHANGELOG.md"
+printf '## Unreleased\n\nWhat comes next.\n\n## v1.0.0-mango2.2\n\nThe summary.\n\n### Breaking changes\n\n- None.\n\n### New\n\n- a new thing\n\n## v1.0.0-mango2.1\n\n- old entry\n' > "$T/repo/CHANGELOG.md"
 cat > "$T/bin/gh" <<'GH'
 #!/bin/sh
 case "$1 $2" in
@@ -28,7 +28,7 @@ run() { PATH=$T/bin:$PATH DELETED=$T/deleted GITHUB_REPOSITORY=a/b sh "$T/repo/m
 
 N=$(run release-notes v1.0.0-mango2.2 25.12.7.4-r1)
 [ "$(printf '%s\n' "$N" | head -1)" = "The summary." ] && ok "the summary comes first" || fail "the summary comes first"
-[ "$(printf '%s\n' "$N" | grep '^## ' | tr -d '\n')" = "## New## Notes" ] && ok "the parts as headings" || fail "the parts as headings"
+[ "$(printf '%s\n' "$N" | grep '^## ' | tr -d '\n')" = "## Breaking changes## New" ] && ok "the parts as headings" || fail "the parts as headings"
 has "$N" "- a new thing" "changelog section"
 hasnt "$N" "old entry" "no other section"
 has "$N" "compare/v1.0.0-mango2.1...v1.0.0-mango2.2" "changes since the final release before, not a candidate"
@@ -44,12 +44,13 @@ run release-notes v1.0.0-mango2.3-rc1 >/dev/null 2>&1 && ok "a candidate only ne
 : > "$T/deleted"; run prune-rcs v1.0.0-mango2.2 --delete >/dev/null
 [ "$(cat "$T/deleted")" = v0.9.0-mango2.1-rc1 ] && ok "only candidates older than the release before are removed" || fail "removed: $(cat "$T/deleted")"
 N=$(API_FAILS=1 run release-notes v1.0.0-mango2.2 2>/dev/null) && fail "a failed GitHub call stops the release" || ok "a failed GitHub call stops the release"
-printf '## v1.0.0-mango2.4\n\nText.\n\n### New\n\n- [k](package/x.pub) [m](mango2/y.pem) [r](README.md#crash-log)\n\n### Notes\n\n- No breaking changes.\n' > "$T/repo/CHANGELOG.md"
+printf '## v1.0.0-mango2.4\n\nText.\n\n### Breaking changes\n\n- None.\n\n### New\n\n- [k](package/x.pub) [m](mango2/y.pem) [r](README.md#crash-log) [i](../../issues/9)\n' > "$T/repo/CHANGELOG.md"
 N=$(run release-notes v1.0.0-mango2.4)
 has "$N" "blob/v1.0.0-mango2.4/package/x.pub" "links into package/"
 has "$N" "blob/v1.0.0-mango2.4/mango2/y.pem" "links into mango2/"
 has "$N" "blob/v1.0.0-mango2.4/README.md#crash-log" "links into the README"
-for bad in '### Notes\n\n- a\n' 'Text.\n\n### New\n\n- a\n' 'Text.\n\n### Notes\n\n' 'Text.\n\n### Fixed\n\n- a\n\n### New\n\n- a\n\n### Notes\n\n- a\n'; do
+has "$N" "https://github.com/a/b/issues/9" "links to issues"
+for bad in '### Breaking changes\n\n- a\n' 'Text.\n\n### New\n\n- a\n' 'Text.\n\n### Breaking changes\n\n' 'Text.\n\n### Breaking changes\n\n- a\n\n### Fixes\n\n- a\n\n### New\n\n- a\n'; do
 	printf "## v1.0.0-mango2.4\n\n$bad" > "$T/repo/CHANGELOG.md"
 	run release-notes v1.0.0-mango2.4 >/dev/null 2>&1 && fail "another structure is refused: $bad" || ok "another structure is refused"
 done

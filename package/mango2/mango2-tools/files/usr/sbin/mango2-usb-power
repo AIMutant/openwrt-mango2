@@ -1,8 +1,8 @@
 #!/bin/sh
 # Switch the power of the USB port (GPIO 12, exported as usb_power by the device tree, #26).
-#   mg1300-usb-power status        on, off or missing
-#   mg1300-usb-power on|off
-#   mg1300-usb-power cycle [SECONDS]  off, wait (default 3), on: resets a hung USB device
+#   mango2-usb-power status        on, off or missing
+#   mango2-usb-power on|off
+#   mango2-usb-power cycle [SECONDS]  off, wait (default 3), on: resets a hung USB device
 # Everything on the port loses power: unmount USB storage first.
 GPIO=${MG1300_USB_POWER:-/sys/class/gpio/usb_power/value}
 
@@ -14,7 +14,7 @@ get() {
 set_to() {
 	[ -w "$GPIO" ] || { echo "usb_power is not exported ($GPIO)" >&2; exit 1; }
 	echo "$1" > "$GPIO"
-	logger -t mg1300-usb-power "USB port power $( [ "$1" = 1 ] && echo on || echo off)" 2>/dev/null
+	logger -t mango2-usb-power "USB port power $( [ "$1" = 1 ] && echo on || echo off)" 2>/dev/null
 }
 
 case $1 in

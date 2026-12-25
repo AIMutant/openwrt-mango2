@@ -1,8 +1,8 @@
 #!/bin/sh
 # Checks a freshly flashed GL-MG1300 (openwrt-mango2). Read-only: changes nothing on the router.
 #
-#   mg1300-selftest              all checks
-#   mg1300-selftest --offline    skip the ping and DNS checks (no uplink yet)
+#   mango2-selftest              all checks
+#   mango2-selftest --offline    skip the ping and DNS checks (no uplink yet)
 #
 # Exit status 1 if a check failed, 0 otherwise (warnings do not count).
 # Output is a list of "ok", "WARN" and "FAIL" lines and a summary at the end.
@@ -104,7 +104,7 @@ if ls /sys/bus/usb/devices/usb1 >/dev/null 2>&1; then ok "USB root hub present";
 USB_POWER=${MG1300_USB_POWER:-/sys/class/gpio/usb_power/value}
 case $(cat "$USB_POWER" 2>/dev/null) in
 	1) ok "USB port power on (usb_power)" ;;
-	0) warn "USB port power is off, switch it on with: mg1300-usb-power on" ;;
+	0) warn "USB port power is off, switch it on with: mango2-usb-power on" ;;
 	*) warn "usb_power GPIO not exported, the port cannot be switched" ;;
 esac
 

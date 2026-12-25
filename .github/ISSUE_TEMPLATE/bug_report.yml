@@ -28,6 +28,6 @@ body:
   - type: textarea
     id: logs
     attributes:
-      label: Output of mg1300-selftest, dmesg or logread
+      label: Output of mango2-selftest (older images mg1300-selftest), dmesg or logread
       description: Remove passwords, keys, serial numbers and real MAC addresses first.
       render: text

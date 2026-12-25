@@ -14,7 +14,7 @@ Everything is in the commits on top of the OpenWrt tag; `git log v25.12.7..` lis
 | mt76: configurable TX power ceiling | module parameter `max_txpower`, for the 25 dBm of GL's firmware | off |
 | mt76: restore VHT MPDUs and HT A-MSDU | the frame sizes GL's firmware advertises on the same chip | on |
 | ramips: crash log in RAM | 64 KB of RAM keep the kernel's last messages over a warm restart (`kmod-ramoops`), see [Crash log](#crash-log) | on |
-| mango2: packages | `mg1300-selftest`, `mg1300-hwtest`, `mg1300-usb-power` (`mango2-tools`); online upgrade `gl-upgrade` with the page **System ➔ Updates**; `mango2-feed`, see below | upgrade off |
+| mango2: packages | `mango2-selftest`, `mango2-hwtest`, `mango2-usb-power` (`mango2-tools`); online upgrade `gl-upgrade` with the page **System ➔ Updates**; `mango2-feed`, see below | upgrade off |
 | mango2: build, tests, CI | `mango2/build.sh`, `mango2/travelwrt.sh` (the TravelWrt image), GitHub Actions; OpenWrt's own workflows removed | – |
 
 The rest is OpenWrt as released, including the defaults: **the router is at `192.168.1.1`** (GL's firmware uses `192.168.8.1`), Wi-Fi is off until you set it up.
@@ -42,7 +42,7 @@ After a kernel crash the router restarts by itself. The kernel's last messages a
 - `dmesg-ramoops-*`: the messages of the crash
 - `console-ramoops-0`: the kernel's messages of the last run, also after a normal restart
 
-They are in RAM: a warm restart (crash, watchdog, `reboot`) keeps them, unplugging the power does not. `mg1300-selftest` reports logs of an earlier crash; delete them when read (`rm /sys/fs/pstore/dmesg-ramoops-*`). They can contain MAC addresses and network names: remove those before posting a log in public.
+They are in RAM: a warm restart (crash, watchdog, `reboot`) keeps them, unplugging the power does not. `mango2-selftest` reports logs of an earlier crash; delete them when read (`rm /sys/fs/pstore/dmesg-ramoops-*`). They can contain MAC addresses and network names: remove those before posting a log in public.
 
 ## Packages and kernel modules
 

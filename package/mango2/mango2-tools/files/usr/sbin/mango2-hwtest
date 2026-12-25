@@ -2,6 +2,9 @@
 # Hardware checks for the GL-MG1300, results are meant to be pasted into
 # issues #6, #8 and #9.   mango2-hwtest [gpio|leds|events]
 
+# TravelWrt's settings are called travelwrt, in earlier releases mg1300
+cfg=travelwrt; [ -f /etc/config/travelwrt ] || [ ! -f /etc/config/mg1300 ] || cfg=mg1300
+
 gpio_lines() {
 	echo "== /sys/kernel/debug/gpio (switch, reset, usb-control, usb-power)"
 	grep -i -E 'switch|reset|usb' /sys/kernel/debug/gpio 2>&1
@@ -14,8 +17,8 @@ cmd_gpio() {
 	gpio_lines
 	echo
 	echo "Which position did the first listing show? Compare 'hi'/'lo' of the line"
-	echo "with the position you want as \"on\" and set travelwrt.switch.boot_level to"
-	echo "that word (hi|lo); travelwrt.switch.invert swaps what \"pressed\" means."
+	echo "with the position you want as \"on\" and set $cfg.switch.boot_level to"
+	echo "that word (hi|lo); $cfg.switch.invert swaps what \"pressed\" means."
 	echo
 	echo "usb-control (GPIO 15): note the level without a device, then with a phone,"
 	echo "then with a power-hungry device; run 'mango2-hwtest gpio' again for each."
@@ -24,7 +27,7 @@ cmd_gpio() {
 cmd_events() {
 	echo "Move the switch, trigger usb-control (plug/unplug), press reset briefly."
 	echo "Ctrl-C ends. Log lines come from /etc/rc.button/BTN_0, BTN_1 and reset."
-	logread -f -e mg1300 -e button -e usb-control
+	logread -f | grep -E 'travelwrt|mg1300|button|BTN_|usb-control'
 }
 
 cmd_leds() {

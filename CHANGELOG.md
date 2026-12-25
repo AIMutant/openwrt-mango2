@@ -4,9 +4,19 @@ What changed in each release of openwrt-mango2, newest first. The changes of Tra
 
 ## Unreleased
 
+Updates TravelWrt to `v25.12.7-travelwrt.7`, whose internal names are `travelwrt`; settings are taken over by themselves. Make a backup before you update.
+
+### Breaking changes
+
+- [TravelWrt #315](https://github.com/AIMutant/travelwrt/pull/315): TravelWrt's commands, services, settings and files are called `travelwrt` instead of `mg1300`; own scripts need the new names ([table](https://github.com/AIMutant/travelwrt/blob/main/docs/03-flash.md#the-rename-from-mg1300-to-travelwrt))
+
 ### Changes
 
 - [#35](../../pull/35): the router's tools are called `mango2-selftest`, `mango2-hwtest` and `mango2-usb-power`; the `mg1300-*` names still work. TravelWrt's internal names become `travelwrt` ([TravelWrt #303](https://github.com/AIMutant/travelwrt/issues/303)): [#33](../../pull/33) takes its release tags `-travelwrt.N`, [#34](../../pull/34) finds its files under the new names
+
+### Known issues
+
+- Not yet tested on hardware: this update with and without keeping the settings, and the way back
 
 ## v25.12.7-mango2.4
 

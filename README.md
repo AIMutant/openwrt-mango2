@@ -17,8 +17,8 @@
 
 | Image | What it is |
 |---|---|
-| `mango2-travelwrt-<version>.bin` | OpenWrt with **TravelWrt**: Wi-Fi uplink, tunnels, kill switch, failover, guest Wi-Fi ([features](https://github.com/AIMutant/travelwrt#features)) |
-| `mango2-openwrt-<version>.bin` | plain OpenWrt; TravelWrt can be [added later](https://github.com/AIMutant/travelwrt/blob/main/docs/03-flash.md#way-a-the-installer) |
+| `mango2-openwrt-<version>.bin` | plain OpenWrt; [TravelWrt](https://github.com/AIMutant/travelwrt) can be [added later](https://github.com/AIMutant/travelwrt/blob/main/docs/03-flash.md#way-a-the-installer) |
+| `mango2-travelwrt-<version>.bin` | OpenWrt with [TravelWrt](https://github.com/AIMutant/travelwrt) ready to use: Wi-Fi uplink, tunnels, kill switch, failover, guest Wi-Fi ([features](https://github.com/AIMutant/travelwrt#features)) |
 
 [All files of a release](mango2/README.md#files-of-a-release)
 

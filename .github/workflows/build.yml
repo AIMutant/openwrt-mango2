@@ -24,7 +24,7 @@ on:
         default: false
         type: boolean
       travelwrt_ref:
-        description: "TravelWrt release for its image (vX.Y.Z-mg1300.N[-rcM]). Empty: its newest (a release candidate only for a -rc tag)."
+        description: "TravelWrt release for its image (vX.Y.Z-travelwrt.N[-rcM], earlier -mg1300.N). Empty: its newest (a release candidate only for a -rc tag)."
         required: false
         default: ""
         type: string

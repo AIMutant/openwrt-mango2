@@ -29,7 +29,7 @@ rc=0
 case $MANGO2_VERSION in *-rc[0-9]*) rc=1 ;; esac
 API=https://api.github.com/repos/$REPO
 api() { curl -fsSL ${GH_TOKEN:+-H "Authorization: Bearer $GH_TOKEN"} "$API/$1"; }
-tags() { sed -n 's/^ *"tag_name": *"\(v[0-9.]*-mg1300\.[0-9]*\(-rc[0-9]*\)\{0,1\}\)",*$/\1/p'; }
+tags() { sed -n 's/^ *"tag_name": *"\(v[0-9.]*-\(mg1300\|travelwrt\)\.[0-9]*\(-rc[0-9]*\)\{0,1\}\)",*$/\1/p'; }
 if [ -z "${TRAVELWRT_REF:-}" ]; then
 	# a release takes TravelWrt's latest final release (GitHub's "latest" never is a pre-release), a
 	# release candidate the newest release of all (they come newest first)
@@ -41,13 +41,13 @@ if [ -z "${TRAVELWRT_REF:-}" ]; then
 	[ -n "$TRAVELWRT_REF" ] || { echo "no $([ "$rc" = 1 ] || echo 'final ')release of $REPO to build with: release TravelWrt first, or name one in TRAVELWRT_REF" >&2; exit 1; }
 fi
 case $TRAVELWRT_REF in
-	v[0-9]*-mg1300.[0-9]*-rc[0-9]*) [ "$rc" = 1 ] || { echo "$TRAVELWRT_REF is a release candidate, $MANGO2_VERSION is not" >&2; exit 1; } ;;
-	v[0-9]*-mg1300.[0-9]*) ;;
-	*) echo "TRAVELWRT_REF $TRAVELWRT_REF is no release tag (vX.Y.Z-mg1300.N or vX.Y.Z-mg1300.N-rcM)" >&2; exit 1 ;;
+	v[0-9]*-mg1300.[0-9]*-rc[0-9]*|v[0-9]*-travelwrt.[0-9]*-rc[0-9]*) [ "$rc" = 1 ] || { echo "$TRAVELWRT_REF is a release candidate, $MANGO2_VERSION is not" >&2; exit 1; } ;;
+	v[0-9]*-mg1300.[0-9]*|v[0-9]*-travelwrt.[0-9]*) ;;
+	*) echo "TRAVELWRT_REF $TRAVELWRT_REF is no release tag (vX.Y.Z-travelwrt.N or vX.Y.Z-travelwrt.N-rcM, earlier -mg1300.N)" >&2; exit 1 ;;
 esac
 # the version its packages carry (TravelWrt's packages/plus.mk), and the feed they are on: one per
 # OpenWrt series, release candidates in <series>-rc
-PV=$(printf '%s' "$TRAVELWRT_REF" | sed -En 's/^v([0-9.]+)-mg1300\.([0-9]+)-rc([0-9]+)$/\1.\2_rc\3/p; s/^v([0-9.]+)-mg1300\.([0-9]+)$/\1.\2/p')
+PV=$(printf '%s' "$TRAVELWRT_REF" | sed -En 's/^v([0-9.]+)-(mg1300|travelwrt)\.([0-9]+)-rc([0-9]+)$/\1.\3_rc\4/p; s/^v([0-9.]+)-(mg1300|travelwrt)\.([0-9]+)$/\1.\3/p')
 SERIES=$(printf '%s' "${TRAVELWRT_REF#v}" | cut -d. -f1,2)
 case $TRAVELWRT_REF in *-rc[0-9]*) SERIES=$SERIES-rc ;; esac
 echo "TravelWrt $TRAVELWRT_REF ($PV) from $FEED_BASE/$SERIES"

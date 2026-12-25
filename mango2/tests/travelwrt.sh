@@ -17,6 +17,10 @@ grep -q "^TravelWrt v25.12.7-mg1300.1-rc5 (25.12.7.1_rc5) from https://aimutant.
 IB=$T/ib.tar.zst TRAVELWRT_REF=v25.12.7-mg1300.2 MANGO2_VERSION=v25.12.7-mango2.2 run
 grep -q "^TravelWrt v25.12.7-mg1300.2 (25.12.7.2) from https://aimutant.github.io/travelwrt/25.12$" "$T/log" && ok "release: its version, the feed of the series" || fail "release: $(head -n 1 "$T/log")"
 IB=$T/ib.tar.zst MANGO2_VERSION=v25.12.7-mango2.2 run && fail "a release without a final TravelWrt: refused" || { grep -q "release TravelWrt first" "$T/log" && ok "a release without a final TravelWrt: refused, clearly" || fail "no final TravelWrt: $(cat "$T/log")"; }
+IB=$T/ib.tar.zst TRAVELWRT_REF=v25.12.7-travelwrt.7-rc1 MANGO2_VERSION=v25.12.7-mango2.5-rc1 run
+grep -q "^TravelWrt v25.12.7-travelwrt.7-rc1 (25.12.7.7_rc1) from https://aimutant.github.io/travelwrt/25.12-rc$" "$T/log" && ok "the new tag form: same version, same feed" || fail "new tag: $(head -n 1 "$T/log")"
+printf '%s\n' '    "tag_name": "v25.12.7-travelwrt.7",' '    "tag_name": "v25.12.7-mg1300.6-rc2",' '    "tag_name": "v9",' > "$T/api"
+[ "$(eval "$(grep '^tags()' "$D/travelwrt.sh")"; tags < "$T/api" | tr '\n' ' ')" = "v25.12.7-travelwrt.7 v25.12.7-mg1300.6-rc2 " ] && ok "release list: both tag forms" || fail "release list"
 # a TravelWrt release from before the move (its online upgrade still takes its own releases)
 G=$T/git; mkdir -p "$G/rootfs/etc"
 echo 'IMAGE_ASSET_NAME="openwrt-ramips-mt7621-glinet_gl-mg1300-squashfs-sysupgrade.bin"' > "$G/rootfs/etc/gl-upgrade.conf"
